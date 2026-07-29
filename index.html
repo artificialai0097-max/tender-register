@@ -1,0 +1,252 @@
+
+# Create the final complete HTML file for download and copy-paste
+final_html = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tender Register</title>
+<style>
+:root{--bg:#fff;--bg2:#f7f7f8;--bg3:#f0f0f1;--t1:#1a1a1a;--t2:#666;--t3:#999;--b:#e5e5e5;--bs:#d0d0d0;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--amber:#d97706;--purple:#7c3aed;--r:6px;--r2:8px;--r3:10px;--sh:0 1px 3px rgba(0,0,0,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a1a;--bg2:#242424;--bg3:#2a2a2a;--t1:#f0f0f0;--t2:#b0b0b0;--t3:#808080;--b:#333;--bs:#444;--sh:0 1px 3px rgba(0,0,0,.3)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--t1);font-size:14px;padding:16px;max-width:1400px;margin:0 auto}
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.tile{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r3);padding:16px;cursor:pointer;transition:all .15s}
+.tile:hover{border-color:var(--bs);transform:translateY(-1px);box-shadow:var(--sh)}
+.tile.on{border-color:var(--t1);background:var(--bg3)}
+.tl{font-size:12px;color:var(--t3);margin-bottom:4px;font-weight:500}
+.tv{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile.red .tv{color:var(--red)}
+.tile.amber .tv{color:var(--amber)}
+.tile.green .tv{color:var(--green)}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:var(--r2);border:1px solid var(--b);background:var(--bg);cursor:pointer;font-size:14px;color:var(--t2);font-weight:500;transition:all .15s}
+.tab:hover{background:var(--bg2)}
+.tab.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+.srch{flex:1;min-width:200px;position:relative}
+.srch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--t3)}
+.srch input{width:100%;padding:9px 12px 9px 38px;border:1px solid var(--b);border-radius:var(--r2);font-size:14px;background:var(--bg);color:var(--t1);outline:none}
+.srch input:focus{border-color:var(--t1)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--r2);border:1px solid var(--b);background:var(--bg);cursor:pointer;font-size:14px;color:var(--t1);font-weight:500;font-family:inherit;transition:all .15s}
+.btn:hover{background:var(--bg2)}
+.btn.p{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+.btn.p:hover{opacity:.9}
+.btn.r{color:var(--red);border-color:rgba(220,38,38,.3)}
+.wrap{border:1px solid var(--b);border-radius:var(--r3);overflow:hidden;box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:12px 14px;font-weight:600;color:var(--t2);font-size:12px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--b);background:var(--bg2);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--b);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover{background:var(--bg2)}
+tr.overdue{border-left:3px solid var(--red)}
+tr.soon{border-left:3px solid var(--amber)}
+tr.won{border-left:3px solid var(--green)}
+.row{cursor:pointer}
+.xp{display:none;background:var(--bg2)}
+.xp.on{display:table-row}
+.xp td{padding:20px}
+.pill{display:inline-flex;padding:3px 10px;border-radius:100px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.s1{background:rgba(37,99,235,.1);color:var(--blue)}
+.pill.s2{background:rgba(220,38,38,.1);color:var(--red)}
+.pill.s3{background:rgba(22,163,74,.1);color:var(--green)}
+.pill.s4{background:rgba(124,58,237,.1);color:var(--purple)}
+.pill.s5{background:rgba(102,102,102,.1);color:var(--t2)}
+.pill.s6{background:rgba(22,163,74,.1);color:var(--green)}
+.pill.s7{background:rgba(153,153,153,.1);color:var(--t3)}
+.tag{display:inline-flex;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+.tag.o{background:rgba(220,38,38,.1);color:var(--red)}
+.tag.s{background:rgba(217,119,6,.1);color:var(--amber)}
+.prog{display:flex;gap:2px;margin-top:6px}
+.prog b{height:4px;flex:1;border-radius:2px;background:var(--b)}
+.prog b.d{background:var(--green)}
+.prog b.c{background:var(--t1)}
+.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.xsec{background:var(--bg);border:1px solid var(--b);border-radius:var(--r3);padding:16px}
+.xt{font-size:14px;font-weight:600;margin-bottom:12px}
+.xs{font-size:12px;color:var(--t3);margin-bottom:10px;padding:8px 12px;background:var(--bg2);border-radius:var(--r2)}
+.irow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b);font-size:13px}
+.irow:last-child{border-bottom:none}
+.il{color:var(--t3)}
+.iv{color:var(--t1);font-weight:500;text-align:right;max-width:60%;word-break:break-word}
+.btbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.btbl th{text-align:left;padding:8px;font-size:11px;color:var(--t3);font-weight:600;border-bottom:1px solid var(--b);background:transparent}
+.btbl td{padding:8px;border-bottom:1px solid var(--b)}
+.btbl tr:last-child td{border-bottom:none}
+.ep{color:var(--green);font-weight:600}
+.en{color:var(--red);font-weight:600}
+.ew{color:var(--amber);font-weight:600}
+.bins{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.bins input,.bins select{padding:7px 10px;border:1px solid var(--b);border-radius:var(--r2);font-size:13px;background:var(--bg);color:var(--t1);outline:none;font-family:inherit}
+.bins input:focus,.bins select:focus{border-color:var(--t1)}
+.empty{text-align:center;padding:60px 20px;color:var(--t3)}
+.empty t{font-size:16px;font-weight:600;color:var(--t2);display:block;margin-bottom:6px}
+.act{opacity:0;transition:opacity .15s;display:flex;gap:4px}
+tr:hover .act{opacity:1}
+.act .btn{padding:4px 8px;font-size:12px}
+.fpanel{display:none;margin-top:20px;border:1px solid var(--b);border-radius:12px;padding:24px;background:var(--bg2)}
+.fpanel.on{display:block}
+.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.ft{font-size:18px;font-weight:600}
+.fx{width:32px;height:32px;border-radius:var(--r2);border:1px solid var(--b);background:transparent;cursor:pointer;color:var(--t2);font-size:18px}
+.fx:hover{background:var(--bg2)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f.w{grid-column:1/-1}
+.fl{font-size:13px;color:var(--t2);font-weight:500}
+.fl .rq{color:var(--red)}
+.fi,.fs,.ft{padding:10px 12px;border:1px solid var(--b);border-radius:var(--r2);font-size:14px;background:var(--bg);color:var(--t1);outline:none;font-family:inherit;width:100%}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--t1)}
+.ft{min-height:72px;resize:vertical}
+.fs{cursor:pointer}
+.fa{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--b)}
+.pipe{display:flex;gap:4px;margin:12px 0;flex-wrap:wrap}
+.step{padding:5px 10px;border-radius:var(--r);border:1px solid var(--b);font-size:11px;color:var(--t3);cursor:pointer;transition:all .15s;background:var(--bg);font-family:inherit;font-weight:500}
+.step:hover{border-color:var(--t2);color:var(--t2)}
+.step.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+.step.done{border-color:var(--green);color:var(--green)}
+.xmenu{position:absolute;right:0;top:100%;margin-top:4px;background:var(--bg);border:1px solid var(--b);border-radius:var(--r2);box-shadow:0 4px 12px rgba(0,0,0,.08);min-width:160px;z-index:50;display:none;overflow:hidden}
+.xmenu.on{display:block}
+.xitem{padding:10px 16px;font-size:13px;cursor:pointer;color:var(--t1);transition:background .15s}
+.xitem:hover{background:var(--bg2)}
+.rel{position:relative}
+
+@media(max-width:768px){
+.dash{grid-template-columns:repeat(2,1fr)}
+.xgrid{grid-template-columns:1fr}
+.fg{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+body{padding:10px}
+.dash{grid-template-columns:1fr 1fr;gap:8px}
+.tile{padding:12px}
+.tv{font-size:24px}
+.bar{gap:6px}
+.tab{padding:5px 10px;font-size:13px}
+.btn{padding:7px 12px;font-size:13px}
+.srch{min-width:140px;order:10;width:100%;margin-top:4px}
+th,td{padding:8px 10px;font-size:13px}
+}
+@media print{.bar,.dash,.act,.xp,.fpanel{display:none!important}.wrap{border:1px solid #ccc}tr{border-left:none!important}th{background:#f0f0f0!important}}
+</style>
+</head>
+<body>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--b)">
+<h1 style="font-size:22px;font-weight:600;display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;background:var(--t1);color:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">&#128203;</span>Tender Register</h1>
+<span style="font-size:12px;color:var(--t3)" id="ls">Auto-saved</span>
+</div>
+
+<div class="dash" id="dash">
+<div class="tile on" data-f="active" onclick="sf('active')"><div class="tl">Active tenders</div><div class="tv" id="d1">0</div></div>
+<div class="tile red" data-f="overdue" onclick="sf('overdue')"><div class="tl">Overdue actions</div><div class="tv" id="d2">0</div></div>
+<div class="tile amber" data-f="due-soon" onclick="sf('due-soon')"><div class="tl">Due within 7 days</div><div class="tv" id="d3">0</div></div>
+<div class="tile green" data-f="won" onclick="sf('won')"><div class="tl">Won to date</div><div class="tv" id="d4">0</div></div>
+</div>
+
+<div class="bar">
+<button class="tab on" data-t="active" onclick="st('active')">Active</button>
+<button class="tab" data-t="all" onclick="st('all')">All</button>
+<button class="tab" data-t="won" onclick="st('won')">Won</button>
+<button class="tab" data-t="lost" onclick="st('lost')">Lost</button>
+<button class="tab" data-t="scrapped" onclick="st('scrapped')">Scrapped</button>
+<div style="flex:1"></div>
+<div class="srch">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+<input type="text" id="q" placeholder="Search by title, org, reference..." oninput="r()">
+</div>
+<button class="btn p" onclick="om()">&#43; New tender</button>
+<div class="rel">
+<button class="btn" onclick="tx()">&#11015; Export</button>
+<div class="xmenu" id="xm">
+<div class="xitem" onclick="xc()">&#128196; Export CSV</div>
+<div class="xitem" onclick="xe()">&#128202; Export Excel</div>
+<div class="xitem" onclick="window.print()">&#128424; Print</div>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<table>
+<thead><tr><th>Name of tender</th><th>Mode</th><th>Dept.</th><th>Status</th><th>Next step</th><th>Due</th><th style="width:40px"></th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+<div class="empty" id="em" style="display:none"><t>No tenders found</t><div>Click "New tender" to add your first entry.</div></div>
+</div>
+
+<div class="fpanel" id="fp">
+<div class="fh"><div class="ft" id="ft">New tender</div><button class="fx" onclick="cf()">&#10005;</button></div>
+<form onsubmit="event.preventDefault();sv();">
+<input type="hidden" id="eid">
+<div class="fg">
+<div class="f w"><label class="fl">Name of tender <span class="rq">*</span></label><input type="text" class="fi" id="fn" required placeholder="e.g. Supply of Electrical Cables"></div>
+<div class="f"><label class="fl">Reference number</label><input type="text" class="fi" id="fr" placeholder="e.g. NIT/2024/001"></div>
+<div class="f"><label class="fl">Issuing organization</label><input type="text" class="fi" id="fo" placeholder="e.g. CPWD / PWD"></div>
+<div class="f"><label class="fl">Mode of tender</label><select class="fs" id="fm"><option>Direct Purchase</option><option>GeM Portal</option><option>Local Inquiry</option><option>Limited Tender</option><option>n-Procure</option><option>Propriety</option><option>Open Tender</option><option>Undecided</option></select></div>
+<div class="f"><label class="fl">Indenting department</label><input type="text" class="fi" id="fd" placeholder="e.g. Electrical Dept"></div>
+<div class="f"><label class="fl">Project / site name</label><input type="text" class="fi" id="fpj" placeholder="e.g. Ahwa / Gandhidham"></div>
+<div class="f"><label class="fl">Estimated value (Rs.)</label><input type="number" class="fi" id="fv" placeholder="e.g. 500000"></div>
+<div class="f"><label class="fl">EMD amount required (Rs.)</label><input type="number" class="fi" id="fe" placeholder="e.g. 25000"></div>
+<div class="f"><label class="fl">Priority</label><select class="fs" id="fpr"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+<div class="f"><label class="fl">Query asked</label><select class="fs" id="fq"><option>No</option><option>Yes</option><option>N/A</option></select></div>
+<div class="f w"><label class="fl">Current status</label><div class="pipe" id="sp"></div><input type="hidden" id="fs"></div>
+<div class="f"><label class="fl">Tender holder</label><input type="text" class="fi" id="fh" placeholder="Person responsible"></div>
+<div class="f"><label class="fl">Next step pending</label><input type="text" class="fi" id="fns" placeholder="e.g. Submit technical bid"></div>
+<div class="f"><label class="fl">Next step due date</label><input type="date" class="fi" id="fdd"></div>
+<div class="f w"><label class="fl">Query details (if Yes)</label><textarea class="ft" id="fqd" placeholder="Describe the query..."></textarea></div>
+<div class="f w"><label class="fl">Remarks</label><textarea class="ft" id="frm" placeholder="Any additional notes..."></textarea></div>
+</div>
+<div class="fa"><button type="button" class="btn" onclick="cf()">Cancel</button><button type="submit" class="btn p">Save tender</button></div>
+</form>
+</div>
+
+<script>
+const K='tender_reg_v5';
+let T=[],ct='active',cf='active',ex=null,ed=null;
+const SD={'To verify specs':{p:'s1',l:'To verify specs'},'U/Query':{p:'s1',l:'Under Query'},'Query answered':{p:'s1',l:'Query answered'},'NIT approval pending':{p:'s2',l:'NIT approval pending'},'NIT approved':{p:'s2',l:'NIT approved'},'On web / published':{p:'s2',l:'On web / published'},'T.S Stage':{p:'s3',l:'T.S Stage'},'T-Comm Stage':{p:'s3',l:'T-Comm Stage'},'Technical evaluation':{p:'s3',l:'Technical evaluation'},'P.B Stage':{p:'s4',l:'P.B Stage'},'Financial evaluation':{p:'s4',l:'Financial evaluation'},'Price bid opened':{p:'s4',l:'Price bid opened'},'Negotiation':{p:'s5',l:'Negotiation'},'LOI issued':{p:'s6',l:'LOI issued'},'LOA issued':{p:'s6',l:'LOA issued'},'Work order':{p:'s6',l:'Work order'},'File completed':{p:'s7',l:'File completed'},'Tender scrapped':{p:'s7',l:'Tender scrapped'},'Won':{p:'s6',l:'Won'},'Lost':{p:'s7',l:'Lost'}};
+const PO=['s1','s2','s3','s4','s5','s6','s7'];
+const AS=Object.keys(SD);
+
+function ld(){try{var r=localStorage.getItem(K);if(r)T=JSON.parse(r)}catch(e){T=[]}}
+function sd(){localStorage.setItem(K,JSON.stringify(T));document.getElementById('ls').textContent='Saved '+new Date().toLocaleTimeString()}
+function ud(){var n=new Date(),s=new Date();s.setDate(n.getDate()+7);document.getElementById('d1').textContent=T.filter(function(t){return!['Won','Lost','Tender scrapped','File completed'].includes(t.s)}).length;document.getElementById('d2').textContent=T.filter(function(t){return t.dd&&!['Won','Lost','Tender scrapped','File completed'].includes(t.s)&&new Date(t.dd)<n}).length;document.getElementById('d3').textContent=T.filter(function(t){return t.dd&&!['Won','Lost','Tender scrapped','File completed'].includes(t.s)&&new Date(t.dd)>=n&&new Date(t.dd)<=s}).length;document.getElementById('d4').textContent=T.filter(function(t){return t.s==='Won'}).length}
+
+function st(t){ct=t;cf=t;document.querySelectorAll('.tab').forEach(function(el){if(el.dataset.t===t){el.classList.add('on');el.style.background='var(--t1)';el.style.color='var(--bg)'}else{el.classList.remove('on');el.style.background='var(--bg)';el.style.color='var(--t2)'}});document.querySelectorAll('.tile').forEach(function(el){if(el.dataset.f===t){el.classList.add('on')}else{el.classList.remove('on')}});r()}
+function sf(f){cf=f;ct=f;st(f)}
+
+function ft(){var q=document.getElementById('q').value.toLowerCase().trim();var list=T.slice();if(cf==='active')list=list.filter(function(t){return!['Won','Lost','Tender scrapped','File completed'].includes(t.s)});else if(cf==='overdue'){var n=new Date();list=list.filter(function(t){return t.dd&&new Date(t.dd)<n&&!['Won','Lost','Tender scrapped','File completed'].includes(t.s)})}else if(cf==='due-soon'){var n=new Date(),s=new Date();s.setDate(n.getDate()+7);list=list.filter(function(t){return t.dd&&new Date(t.dd)>=n&&new Date(t.dd)<=s&&!['Won','Lost','Tender scrapped','File completed'].includes(t.s)})}else if(cf==='won')list=list.filter(function(t){return t.s==='Won'});else if(cf==='lost')list=list.filter(function(t){return t.s==='Lost'});else if(cf==='scrapped')list=list.filter(function(t){return t.s==='Tender scrapped'});if(q)list=list.filter(function(t){return(t.n||'').toLowerCase().includes(q)||(t.r||'').toLowerCase().includes(q)||(t.o||'').toLowerCase().includes(q)||(t.d||'').toLowerCase().includes(q)||(t.p||'').toLowerCase().includes(q)});var n=new Date();list.sort(function(a,b){var ao=a.dd&&new Date(a.dd)<n&&!['Won','Lost','Tender scrapped','File completed'].includes(a.s);var bo=b.dd&&new Date(b.dd)<n&&!['Won','Lost','Tender scrapped','File completed'].includes(b.s);if(ao&&!bo)return-1;if(!ao&&bo)return 1;if(a.dd&&b.dd)return new Date(a.dd)-new Date(b.dd);return 0});return list}
+
+function r(){ud();var list=ft();var tb=document.getElementById('tb');var em=document.getElementById('em');if(list.length===0){tb.innerHTML='';em.style.display='block';return}em.style.display='none';var n=new Date(),s=new Date();s.setDate(n.getDate()+7);tb.innerHTML=list.map(function(t){var def=SD[t.s]||{p:'s1',l:t.s};var over=t.dd&&new Date(t.dd)<n&&!['Won','Lost','Tender scrapped','File completed'].includes(t.s);var soon=t.dd&&new Date(t.dd)>=n&&new Date(t.dd)<=s&&!['Won','Lost','Tender scrapped','File completed'].includes(t.s);var rc=over?'overdue':soon?'soon':t.s==='Won'?'won':t.s==='Lost'?'lost':t.s==='Tender scrapped'?'scrapped':'';var ds=t.dd?fd(t.dd):'—';var db=over?'<span class="tag o">Overdue</span>':soon?'<span class="tag s">Due soon</span>':'';var qb=t.q==='Yes'?'<span class="tag" style="background:rgba(37,99,235,.1);color:var(--blue)">Query</span>':'';var pi=PO.indexOf(def.p);var pg=PO.map(function(p,i){return'<b class="'+(i<pi?'d':i===pi?'c':'')+'"></b>'}).join('');return'<tr class="row '+rc+'"><td style="padding:12px 14px;border-bottom:1px solid var(--b)"><div style="font-weight:600">'+e(t.n||'Untitled Tender')+'</div><div style="font-size:12px;color:var(--t3);margin-top:2px">'+e(t.r||'')+'</div><div class="prog">'+pg+'</div></td><td style="padding:12px 14px;border-bottom:1px solid var(--b)">'+e(t.m||'—')+'</td><td style="padding:12px 14px;border-bottom:1px solid var(--b)">'+e(t.d||'—')+'</td><td style="padding:12px 14px;border-bottom:1px solid var(--b)"><span class="pill '+def.p+'">'+e(def.l)+'</span></td><td style="padding:12px 14px;border-bottom:1px solid var(--b)"><div>'+e(t.ns||'—')+'</div><div style="margin-top:4px">'+db+' '+qb+'</div></td><td style="padding:12px 14px;border-bottom:1px solid var(--b)">'+ds+'</td><td style="padding:12px 14px;border-bottom:1px solid var(--b)"><div class="act"><button onclick="et(\''+t.id+'\')" class="btn">Edit</button><button onclick="dt(\''+t.id+'\')" class="btn r">Del</button></div></td></tr>'+'<tr id="ex-'+t.id+'" class="xp"><td colspan="7" style="padding:20px"><div class="xgrid"><div class="xsec"><div class="xt">Tender details</div><div class="irow"><span class="il">Reference</span><span class="iv">'+e(t.r||'—')+'</span></div><div class="irow"><span class="il">Organization</span><span class="iv">'+e(t.o||'—')+'</span></div><div class="irow"><span class="il">Mode</span><span class="iv">'+e(t.m||'—')+'</span></div><div class="irow"><span class="il">Department</span><span class="iv">'+e(t.d||'—')+'</span></div><div class="irow"><span class="il">Project / Site</span><span class="iv">'+e(t.p||'—')+'</span></div><div class="irow"><span class="il">Estimated value</span><span class="iv">'+(t.v?'Rs. '+Number(t.v).toLocaleString('en-IN'):'—')+'</span></div><div class="irow"><span class="il">EMD required</span><span class="iv">'+(t.emd?'Rs. '+Number(t.emd).toLocaleString('en-IN'):'Not specified')+'</span></div><div class="irow"><span class="il">Priority</span><span class="iv">'+e(t.pr||'—')+'</span></div><div class="irow"><span class="il">Tender holder</span><span class="iv">'+e(t.h||'—')+'</span></div><div class="irow"><span class="il">Query asked</span><span class="iv">'+e(t.q||'—')+'</span></div>'+(t.q==='Yes'&&t.qd?'<div class="irow"><span class="il">Query details</span><span class="iv">'+e(t.qd)+'</span></div>':'')+(t.rm?'<div class="irow"><span class="il">Remarks</span><span class="iv">'+e(t.rm)+'</span></div>':'')+'</div><div class="xsec"><div class="xt">Bidders & EMD</div><div class="xs">EMD required: '+(t.emd?'Rs. '+Number(t.emd).toLocaleString('en-IN'):'Not specified')+'</div><table class="btbl"><thead><tr><th>Bidder name</th><th>EMD status</th><th>Amount</th><th>Date</th><th>Remarks</th><th></th></tr></thead><tbody>'+(t.b||[]).map(function(b,i){return'<tr><td>'+e(b.n)+'</td><td class="'+(b.es==='Paid'?'ep':b.es==='Not Paid'?'en':'ew')+'">'+b.es+'</td><td>'+(b.ea?'Rs. '+Number(b.ea).toLocaleString('en-IN'):'—')+'</td><td>'+(b.ed?fd(b.ed):'—')+'</td><td>'+e(b.rm||'')+'</td><td><button onclick="rb(\''+t.id+'\','+i+')" class="btn r" style="padding:2px 6px;font-size:11px">x</button></td></tr>'}).join('')+'</tbody></table><div class="bins"><input type="text" id="bn-'+t.id+'" placeholder="Bidder name" style="flex:1;min-width:120px"><select id="bs-'+t.id+'" style="width:100px"><option>Pending</option><option>Paid</option><option>Not Paid</option></select><input type="number" id="ba-'+t.id+'" placeholder="EMD amt" style="width:90px"><input type="date" id="bd-'+t.id+'" style="width:130px"><input type="text" id="br-'+t.id+'" placeholder="Remarks" style="flex:1;min-width:100px"><button onclick="ab(\''+t.id+'\')" class="btn p" style="padding:6px 12px;font-size:13px">Add</button></div></div></div></td></tr>'}).join('')}
+
+function te(id){var row=document.getElementById('ex-'+id);if(row.style.display==='table-row'){row.style.display='none';ex=null}else{if(ex){var prev=document.getElementById('ex-'+ex);if(prev)prev.style.display='none'}row.style.display='table-row';ex=id}}
+function e(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fd(d){if(!d)return'—';var x=new Date(d);return x.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+
+function om(id){ed=id||null;document.getElementById('ft').textContent=id?'Edit tender':'New tender';document.getElementById('fp').classList.add('on');document.getElementById('fp').scrollIntoView({behavior:'smooth'});bp();if(id){var t=T.find(function(x){return x.id===id});if(t){document.getElementById('fn').value=t.n||'';document.getElementById('fr').value=t.r||'';document.getElementById('fo').value=t.o||'';document.getElementById('fm').value=t.m||'Direct Purchase';document.getElementById('fd').value=t.d||'';document.getElementById('fpj').value=t.p||'';document.getElementById('fv').value=t.v||'';document.getElementById('fe').value=t.emd||'';document.getElementById('fpr').value=t.pr||'Medium';document.getElementById('fq').value=t.q||'No';document.getElementById('fh').value=t.h||'';document.getElementById('fns').value=t.ns||'';document.getElementById('fdd').value=t.dd||'';document.getElementById('fqd').value=t.qd||'';document.getElementById('frm').value=t.rm||'';document.getElementById('fs').value=t.s||'To verify specs';up(t.s||'To verify specs')}}else{document.getElementById('fn').value='';document.getElementById('fr').value='';document.getElementById('fo').value='';document.getElementById('fm').value='Direct Purchase';document.getElementById('fd').value='';document.getElementById('fpj').value='';document.getElementById('fv').value='';document.getElementById('fe').value='';document.getElementById('fpr').value='Medium';document.getElementById('fq').value='No';document.getElementById('fh').value='';document.getElementById('fns').value='';document.getElementById('fdd').value='';document.getElementById('fqd').value='';document.getElementById('frm').value='';document.getElementById('fs').value='To verify specs';up('To verify specs')}}
+function cf(){document.getElementById('fp').classList.remove('on');ed=null}
+function bp(){document.getElementById('sp').innerHTML=AS.map(function(s){return'<button type="button" onclick="ss(\''+s+'\')" id="step-'+s+'" class="step">'+SD[s].l+'</button>'}).join('')}
+function up(sel){AS.forEach(function(s){var el=document.getElementById('step-'+s);var idx=AS.indexOf(s);var si=AS.indexOf(sel);el.classList.remove('on','done');el.style.background='var(--bg)';el.style.color='var(--t3)';el.style.borderColor='var(--b)';if(s===sel){el.classList.add('on');el.style.background='var(--t1)';el.style.color='var(--bg)';el.style.borderColor='var(--t1)'}else if(idx<si){el.classList.add('done');el.style.borderColor='var(--green)';el.style.color='var(--green)'}});document.getElementById('fs').value=sel}
+function ss(s){up(s)}
+
+function sv(){var data={id:ed||'t_'+Date.now(),n:document.getElementById('fn').value.trim(),r:document.getElementById('fr').value.trim(),o:document.getElementById('fo').value.trim(),m:document.getElementById('fm').value,d:document.getElementById('fd').value.trim(),p:document.getElementById('fpj').value.trim(),v:document.getElementById('fv').value,emd:document.getElementById('fe').value,pr:document.getElementById('fpr').value,q:document.getElementById('fq').value,h:document.getElementById('fh').value.trim(),ns:document.getElementById('fns').value.trim(),dd:document.getElementById('fdd').value,qd:document.getElementById('fqd').value.trim(),rm:document.getElementById('frm').value.trim(),s:document.getElementById('fs').value||'To verify specs',b:ed?(T.find(function(t){return t.id===ed})?.b||[]):[]};if(ed){var idx=T.findIndex(function(t){return t.id===ed});if(idx>=0)T[idx]=Object.assign({},T[idx],data)}else{T.push(data)}sd();cf();r()}
+function et(id){om(id)}
+function dt(id){if(!confirm('Delete this tender?'))return;T=T.filter(function(t){return t.id!==id});if(ex===id)ex=null;sd();r()}
+function ab(tid){var t=T.find(function(x){return x.id===tid});if(!t)return;var n=document.getElementById('bn-'+tid).value.trim();if(!n)return;var b={n:n,es:document.getElementById('bs-'+tid).value,ea:document.getElementById('ba-'+tid).value,ed:document.getElementById('bd-'+tid).value,rm:document.getElementById('br-'+tid).value.trim()};if(!t.b)t.b=[];t.b.push(b);sd();r();setTimeout(function(){var row=document.getElementById('ex-'+tid);if(row)row.style.display='table-row';ex=tid},10)}
+function rb(tid,idx){var t=T.find(function(x){return x.id===tid});if(!t||!t.b)return;t.b.splice(idx,1);sd();r();setTimeout(function(){var row=document.getElementById('ex-'+tid);if(row)row.style.display='table-row';ex=tid},10)}
+function tx(){document.getElementById('xm').classList.toggle('on')}
+document.addEventListener('click',function(e){if(!e.target.closest('.rel'))document.getElementById('xm').classList.remove('on')});
+function xc(){var h=['Name','Reference','Org','Mode','Dept','Project','Value','EMD Required','Priority','Status','Holder','Next Step','Due Date','Query','Query Details','Remarks','Bidders Count'];var rows=T.map(function(t){return[t.n,t.r,t.o,t.m,t.d,t.p,t.v,t.emd,t.pr,t.s,t.h,t.ns,t.dd,t.q,t.qd,t.rm,(t.b||[]).length].map(function(v){return'"'+String(v||'').replace(/"/g,'""')+'"'})});var csv=[h.join(','),...rows.map(function(r){return r.join(',')})].join('\n');dl(csv,'tender_register.csv','text/csv')}
+function xe(){var h=['Name','Reference','Org','Mode','Dept','Project','Value','EMD Required','Priority','Status','Holder','Next Step','Due Date','Query','Query Details','Remarks','Bidders'];var rows=T.map(function(t){return[t.n,t.r,t.o,t.m,t.d,t.p,t.v,t.emd,t.pr,t.s,t.h,t.ns,t.dd,t.q,t.qd,t.rm,(t.b||[]).map(function(x){return x.n+'('+x.es+')'}).join('; ')]});var tsv=[h.join('\t'),...rows.map(function(r){return r.join('\t')})].join('\n');dl(tsv,'tender_register.xls','application/vnd.ms-excel')}
+function dl(c,f,m){var b=new Blob([c],{type:m});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=f;a.click();URL.revokeObjectURL(u)}
+
+ld();r();
+</script>
+
+</body>
+</html>'''
+
+with open('/mnt/agents/output/tender_register_final.html', 'w') as f:
+    f.write(final_html)
+
+print(f"File created: {len(final_html)} characters")
+print(f"Saved to: /mnt/agents/output/tender_register_final.html")
