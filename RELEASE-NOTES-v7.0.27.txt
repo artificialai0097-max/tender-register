@@ -1,0 +1,5 @@
+Tender Register v7.0.27
+
+Upper Payment Management filters now independently display an aggregate dashboard on the right. Left Tender Selection filters remain independent and only filter the left list. Right dashboard shows aggregate amounts and invoice rows.
+
+Source patch and ZIP integrity validation performed; browser/live testing not performed.

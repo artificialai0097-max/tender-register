@@ -1,0 +1,12 @@
+Tender Register v7.0.18 — Print & Financial Totals Correction
+
+Based on v7.0.17.
+
+Changes:
+- EMD Dashboard print table uses improved A4 landscape column allocation with wider bid/tender fields and improved wrapping.
+- PBG Dashboard print table uses improved A4 landscape column allocation and wrapping.
+- Print rows are kept together where practical and headers repeat across pages.
+- Financial Analysis now includes a totals row and a separate Overall Savings Summary showing comparable estimate, comparison rate, net savings/(overrun), savings below estimate only, and contract-order value.
+- Calendar correction from v7.0.17 retained.
+
+Validation note: Package and source syntax checks were performed; live browser print preview/printer testing is not available in this build environment.

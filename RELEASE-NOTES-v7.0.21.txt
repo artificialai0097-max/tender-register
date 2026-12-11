@@ -1,0 +1,9 @@
+Tender Register v7.0.21 – Contract Order Invoice Matching & Payment Layout
+
+- GeM PDF invoice upload now extracts the Contract Order reference and searches the Tender Register for an exact normalized Contract Order match.
+- Invoice is saved to the matched tender, rather than the currently selected tender. A new invoice record is created to avoid overwriting existing invoice entries.
+- If the Contract Order reference cannot be matched, no record is saved and the user receives a clear message.
+- Redesigned payment-register tender side cards for wrapping and readability; scrollable tender list and horizontal table overflow handling.
+- Existing data and app structure retained.
+
+Validation: ZIP integrity verified. Code changes inspected. Live browser validation not performed.

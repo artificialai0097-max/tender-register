@@ -1,0 +1,31 @@
+TENDER REGISTER ONLINE PORTAL — v7.0.8
+
+UPDATE
+- Removed Procurement Intelligence from the left-side navigation.
+- Removed the Procurement Intelligence view from the view-routing map, so it is no longer accessible through the app's navigation.
+- This is a minimal, non-destructive interface change.
+
+DATA SAFETY
+- No tender data, backup/restore code, authentication, cloud sync, or database schema was changed.
+- The Procurement Intelligence implementation code remains dormant in the HTML but is no longer routed or exposed in the UI, minimizing changes to the working register.
+- No data migration or auto-restore is included.
+
+BASELINE
+- Built from the uploaded Tender_Register_v7_0_7_Print_Calendar_TenderNames ZIP.
+
+
+Version 7.0.9 dashboard print refinement: Procurement Estimate section adapts to the selected status filter and avoids repeating the Active estimate when Active is already selected. Data records and storage logic are unchanged.
+
+
+TENDER REGISTER ONLINE PORTAL — v7.0.10
+
+UPDATE
+- Refined dashboard print summary: removed the redundant Procurement Estimate section.
+- Replaced it with one status-aware estimate KPI in the main summary.
+- Clarified summary labels to distinguish selected records from register-wide lifecycle totals.
+- Added a dedicated print grid for KPI cards and fixed-width dashboard register columns to improve A4 layout and wrapping.
+- Retained project-wise tender grouping.
+
+DATA SAFETY
+- No tender records, storage logic, authentication, backup/restore, cloud sync, or database schema was changed.
+- This update only changes the dashboard print markup and print styles.

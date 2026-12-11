@@ -1,0 +1,13 @@
+Tender Register v7.0.15 - Post-Award Workspace Simplification
+
+Changes:
+- Installation section simplified to Installation Done On, Status, and Remarks.
+- Post-award workspace spacing, cards, fields, metrics, and tables made more compact and responsive.
+- Tender workspace Payment KPIs now show Invoice Total, Deductions, Net Payable, Total Paid, and Outstanding.
+- Payment records remain stored on the tender's postAward.payments array, which is the same source used by the central Payment Management section.
+- Clarified shared invoice/payment record message.
+
+Validation:
+- Inline JavaScript syntax check performed.
+- ZIP integrity check performed.
+- No live browser interaction or cloud sync/restore test performed.

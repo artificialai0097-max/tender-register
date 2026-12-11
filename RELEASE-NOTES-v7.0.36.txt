@@ -1,0 +1,3 @@
+Tender Register v7.0.36 - Procurement Cycle-Time Milestones
+
+Added intermediate cycle-time milestones: Technical Scrutiny Sent -> Received; Technical Scrutiny Received -> Techno-commercial Sent; Techno-commercial Sent -> Received; Techno-commercial Received -> Price Bid Opening. Other milestone pairs retained.

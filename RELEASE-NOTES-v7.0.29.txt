@@ -1,0 +1,5 @@
+Tender Register v7.0.29 - Login/Backup Recovery Scope Fix
+
+Fixes the login/recovery failure caused by calling normaliseTenderData and recoverNITDatesFromAudit from the isolated login IIFE, where these helpers are not in lexical scope. Recovery now stages cloned imported tender records directly and avoids inaccessible helper calls in that isolated path. Existing record payloads are preserved for encryption and verification.
+
+ZIP contents/source patch checked. Live browser testing not performed.

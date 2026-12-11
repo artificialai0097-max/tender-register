@@ -1,0 +1,5 @@
+Tender Register v7.0.28 - Login/recovery scope fix
+
+Fixed login/recovery code calling normaliseTenderData from an isolated secure-login IIFE where that helper is not in scope. Backup-recovery and internal reliability backup paths now clone tender objects without the inaccessible helper. Filter/dashboard changes from v7.0.27 are retained.
+
+Archive/code inspection performed; live browser login test not performed. Please retain a JSON backup.

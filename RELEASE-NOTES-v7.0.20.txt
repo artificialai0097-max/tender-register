@@ -1,0 +1,7 @@
+Tender Register v7.0.20 — GeM Invoice PDF Auto-fill
+
+Adds a PDF upload control in Payment Management. For text-based GeM invoice PDFs, the feature extracts GeM invoice number, GeM invoice date, order reference, seller GST invoice number/date and grand total (where present) into the selected tender invoice record. It uses PDF.js loaded from CDN on first use. Extracted fields remain editable and should be reviewed before saving. The original PDF filename is retained as a record reference.
+
+Deployment: upload/replace the existing application files with the ZIP contents using the same Cloudflare Pages deployment process.
+
+Limitations: requires an internet connection to load PDF.js on first use; scanned/image-only PDFs are not OCR processed; extraction is best-effort and must be reviewed. This build was syntax-checked, but not browser-tested against a live deployment.

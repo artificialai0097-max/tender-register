@@ -1,0 +1,6 @@
+Tender Register v7.0.25 – Payment table readability fix
+- Fixed Payment Management invoice table sizing so columns retain usable widths.
+- Prevented invoice amounts and dates from breaking across lines.
+- Added reliable horizontal scrolling for narrow screens instead of compressing entries.
+- Improved input sizing and action/status column readability.
+- Preserved the existing data structure and other package files.

@@ -1,0 +1,10 @@
+Tender Register v7.0.19 — Universal Print Orientation Choice
+
+- Added a print orientation prompt to the shared printHtml workflow.
+- User can choose Portrait or Landscape for each print operation.
+- Removes the shared print workflow's forced landscape setting.
+- Choice is applied to A4 page sizing in the generated print document.
+- Retains the date/time stamp confirmation.
+- Other print paths that use their own custom print windows are not controlled by this shared prompt; their native print dialog remains available where CSS does not impose orientation.
+
+Based on v7.0.18 package. No data schema changes.

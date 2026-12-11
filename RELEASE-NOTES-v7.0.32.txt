@@ -1,0 +1,27 @@
+Tender Register v7.0.32 — Login fix (root cause: syntax error in Payment Management)
+
+ROOT CAUSE
+- The main application script in index.html contained a syntax error inside
+  renderPaymentManagement() (a leftover duplicate filter fragment with an extra
+  "};" that closed applyFilters early and left an unmatched "}").
+- The browser refused to run the whole main script, so global functions such as
+  saveLocal(), render() and renderReports() were never defined. The separate
+  secure-login script still rendered the login box, and login/recovery then failed
+  with "saveLocal is not defined".
+- v7.0.31 changed scope-related calls in the login script, but did not address
+  this syntax error.
+
+FIX
+- Removed the extra "};" and merged the stray filter fragment into applyFilters so
+  the left-panel filters (search, lifecycle, bill status) and top filters (search,
+  site, vendor, FY, status) are both applied. No behaviour is removed.
+
+SAFETY
+- Code-only change. No tender data, backups, credentials or storage keys were touched.
+
+VALIDATION
+- Every inline <script> block in index.html passes node --check.
+- Loaded in a headless DOM (jsdom): before the fix, the page reported
+  "Unexpected token '}'" and "saveLocal is not defined"; after the fix, saveLocal is
+  defined and no script errors are reported.
+- Password login and recovery questions were not tested with real data in this environment.

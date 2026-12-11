@@ -1,0 +1,19 @@
+Tender Register v7.0.26
+
+Payment Management tender picker enhancement:
+- Added dropdown selection across all non-scrapped tender records.
+- Added lifecycle filter (All, Active, Completed, Scrapped).
+- Added tender-list search for tender name, GeM bid reference and contract order.
+- Keeps no default selection and preserves existing invoice records.
+- Selection dropdown is synchronized with the detail selection.
+
+Browser/live testing not performed.
+
+
+Additional v7.0.26 refinement (Bill Status filter):
+- Added Bill/Payment Status filter to Tender Selection panel: All, Bill Pending, Bill Entered, Payment Pending, Fully Paid.
+- Bill Pending identifies tenders with no invoice records.
+- Bill Entered includes any tender with at least one invoice record.
+- Payment Pending identifies tenders with an outstanding balance.
+- Fully Paid identifies tenders whose invoice balance is settled.
+- Works alongside tender lifecycle filter and tender search.

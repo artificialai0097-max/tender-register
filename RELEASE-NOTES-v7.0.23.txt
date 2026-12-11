@@ -1,0 +1,5 @@
+Tender Register v7.0.23
+
+Fix: Payment Management now displays eligible tenders in its left selection panel, including tenders with no invoices. Selecting a tender opens its payment workspace and enables Add Invoice. Tender selection is no longer circularly dependent on pre-existing invoice records.
+
+Filters updated to search tender/vendor/order and invoice records while retaining tender selection.

@@ -1,0 +1,15 @@
+Tender Register v7.0.31 — Secure Login Recovery Scope Fix (Corrected)
+
+Fix:
+- Removed out-of-scope normaliseTenderData() calls from the isolated secure-login/recovery flow in both index.html and check.js.
+- Removed out-of-scope recoverNITDatesFromAudit() calls from that recovery flow.
+- Recovery imports and fallback paths preserve tender objects by cloning them directly, without invoking helpers from the main app's lexical scope.
+
+Safety:
+- No tender data or backup files were edited or replaced.
+- This is a code-only package; users should retain their existing JSON backup.
+
+Validation:
+- check.js passed Node syntax validation.
+- Isolated login/recovery sections in index.html and check.js were scanned; no runtime calls to normaliseTenderData() or recoverNITDatesFromAudit() remain in those sections (only explanatory comment remains).
+- Browser login test was not available in this environment.

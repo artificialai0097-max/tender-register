@@ -1,0 +1,6 @@
+Tender Register v7.0.17 — Consolidated Print & Savings Refinement
+- EMD and PBG dashboard print tables use A4 landscape and tighter, consistent wrapping.
+- Calendar month grid width and event wrapping refined to avoid clipped weekday/day columns.
+- L-1 vs Estimate includes total estimate, total L-1, net saving/overrun and below-estimate savings totals.
+- Based on v7.0.16 source package; existing data structures retained.
+- Validation: source edits applied; no live browser/device print preview performed.

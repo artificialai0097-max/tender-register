@@ -1,0 +1,13 @@
+Tender Register v7.0.11 — Print Layout Refinement
+
+Baseline: v7.0.10 Dashboard Print Refinement.
+
+Changes:
+- Added print-specific A4 cleanup rules to reduce layout overflow and improve dashboard summary/card spacing.
+- Strengthened table layout and text wrapping in dashboard printouts.
+- Suppressed common print-only measurement/ruler/debug overlay selectors if present in the page.
+- Preserved the existing tender data model, filters, calendar logic, bidder participation/equipment filters, backup/restore and security code.
+
+Validation:
+- JavaScript syntax check and ZIP integrity check performed on the packaged release.
+- Browser-based print preview/live deployment validation was not performed in this environment.

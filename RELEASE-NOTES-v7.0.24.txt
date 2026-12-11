@@ -1,0 +1,7 @@
+Tender Register v7.0.24
+Payment Management table spacing/layout refinement.
+- Narrow serial number column
+- Improved column sizing and wrapping
+- Responsive table overflow rather than cramped cells
+- Multiline payment-details layout and compact actions
+Full deployment package preserving supporting assets/configuration from v7.0.23.

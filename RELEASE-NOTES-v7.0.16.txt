@@ -1,0 +1,15 @@
+Tender Register v7.0.16 - Payment Management Layout Redesign
+
+Changes:
+- Replaced the crowded full-width payment entry table with a two-panel layout.
+- Left panel: selectable invoice/tender list showing tender, vendor, order, invoice and status.
+- Right panel: selected tender payment workspace with summary cards and invoice/payment table.
+- Added Financial Year, Project Site, Vendor, Payment Status and text search filters.
+- Added invoice record edit/delete controls and add-invoice action for the selected tender.
+- Added export of the central payment register as CSV.
+- Payment records continue to use the tender's existing postAward.payments data.
+
+Validation:
+- All 27 inline JavaScript blocks passed individual Node syntax checks.
+- ZIP archive integrity verified after packaging.
+- No live browser interaction, cloud sync or backup/restore validation performed.

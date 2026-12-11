@@ -1,0 +1,26 @@
+Tender Register v7.0.12 — Consolidated Print & Post-Award Workspace
+
+Baseline: v7.0.11 Print Layout Refinement (incremental from v7.0.10).
+
+Included:
+- Retains the previous print refinement package.
+- Adds a tender-linked Post-Award Workspace within the tender record.
+- Automatically displays shared tender identity, reference, project/site, department, selected vendor, contract order reference/date/value and linked PBG details from the existing tender data.
+- Installation tracking: planned date, site readiness, start/completion, engineer/representative, commissioning, status and remarks.
+- Item-wise delivery tracking rows: item, ordered quantity, received quantity, delivery date and status.
+- Payment tracking rows for invoices and partial payments: invoice number/date/amount, due date, paid amount/date, voucher/reference and deductions. Invoice totals, paid totals and outstanding balance are calculated.
+- Warranty and AMC date/contact/notes fields.
+- Document reference rows and dated follow-up notes.
+- Post-award data is stored on the original tender record under postAward.
+
+Validation performed:
+- JavaScript syntax validation across extracted inline scripts passed.
+- ZIP integrity validation performed after packaging.
+
+Not yet verified:
+- Live browser UI testing.
+- Full compatibility test against an actual user JSON backup/restore.
+- Cloud synchronization and encrypted persistence round-trip testing for the new postAward fields.
+- External print-preview verification.
+
+Use a fresh JSON backup before deploying this release. This release is a functional implementation candidate, not a claim that all end-to-end safeguards have been browser-tested.

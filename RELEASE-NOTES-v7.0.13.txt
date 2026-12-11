@@ -1,0 +1,23 @@
+Tender Register v7.0.13 — Consolidated Update + Central Payment Management
+
+Baseline: v7.0.12 Consolidated Post-Award Workspace.
+
+Added in v7.0.13:
+- Dedicated Payment Management sidebar module.
+- Central register aggregates invoice/payment entries stored within tender-linked Post-Award records.
+- Tender, site, selected vendor and contract order reference are displayed from the linked tender record.
+- Invoice number/date/amount, payment due date, paid amount/date, voucher/reference and deductions can be edited from the central register.
+- Invoice totals, paid totals, deductions, outstanding balances and overdue outstanding are aggregated.
+- Pending, Partially Paid, Overdue and Fully Paid status is derived for each invoice row.
+- Add and remove invoice records from the central register; records remain linked to their original tender and are shared with the tender's own Post-Award Payment workspace.
+- Search/filter central records.
+
+Retained:
+- v7.0.11 print refinements.
+- v7.0.12 tender-linked Post-Award workspace, installation, delivery, payment, warranty/AMC, document reference and notes fields.
+
+Validation:
+- JavaScript syntax checked across all extracted inline script blocks.
+- ZIP integrity checked.
+- No live-browser interaction or end-to-end cloud/encrypted persistence/backup restore test performed.
+- Payment module is a functional candidate; test with a backup and sample tender/invoice before relying on it.

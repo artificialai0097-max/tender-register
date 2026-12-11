@@ -1,0 +1,6 @@
+Tender Register v7.0.37 - Techno-commercial disqualification safeguard
+
+- Price Bid Opening bidder table excludes bidders explicitly marked Disqualified at the techno-commercial stage.
+- Automatic L-1/L-2/... ranking ignores techno-commercially disqualified bidders, so they cannot become the apparent lowest bidder.
+- Original bidder records and entered quoted prices are retained; this is a display/ranking rule and does not delete or overwrite data.
+- Other workflow stages, milestone calculations, backup/restore and cloud-storage code are unchanged.
