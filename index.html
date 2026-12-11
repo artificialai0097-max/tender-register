@@ -1865,8 +1865,10 @@ function notificationEvents(){
     const notRequired=String(p.required||p.pbgRequired||'').toLowerCase()==='no'||String(p.status||'').toLowerCase()==='not required';
     if(hasPlacedContractOrder(t)&&p.dueDate&&!paid&&!notRequired){
       const d=new Date(p.dueDate+"T00:00:00"),n=new Date(now+"T00:00:00"),diff=Math.floor((d-n)/86400000);
-      if(diff<=0)out.push({kind:diff<0?"PBG Overdue":"PBG Due Today",date:p.dueDate,title:"PBG Due",detail:t.tenderName,t});
-      else if(diff<=7)out.push({kind:"PBG Upcoming",date:p.dueDate,title:"PBG Due",detail:`${t.tenderName} — due in ${diff} day(s)`,t});
+      const tenderLabel=String(t.tenderName||t.name||"Untitled Tender").trim();
+      const tenderRef=String(t.bidRef||t.tenderNo||p.tenderRef||"Tender reference not recorded").trim();
+      if(diff<=0)out.push({kind:diff<0?"PBG Overdue":"PBG Due Today",date:p.dueDate,title:tenderLabel+" — PBG Due",detail:tenderRef+" — "+(diff<0?Math.abs(diff)+" day(s) overdue":"due today"),t});
+      else if(diff<=7)out.push({kind:"PBG Upcoming",date:p.dueDate,title:tenderLabel+" — PBG Due",detail:tenderRef+" — due in "+diff+" day(s)",t});
     }
     const bv=tenderBidValidity(t);
     if(!bv.stopped&&bv.remaining!==null&&bv.remaining<=40&&bv.remaining>0)
@@ -3854,7 +3856,7 @@ function renderCalendar(){
    if(diff===1)return {label:"Due Tomorrow",cls:"warn"};
    return {label:`Due in ${diff} day(s)`,cls:diff<=7?"warn":"good"};
  };
- const rows=events.map(e=>{const s=statusFor(e);return `<tr class="clickable" data-open="${esc(e.t.id)}"><td>${displayDateEsc(e.date)}</td><td><span class="badge ${s.cls}">${s.label}</span></td><td>${esc(e.type)}</td><td>${esc(e.t.bidRef||e.t.tenderNo||"—")}</td><td><strong>${esc(e.t.tenderName||e.t.name||"Untitled Tender")}</strong></td><td>${esc(e.action)}</td><td>${esc(stageName(e.t.stageIndex))}</td></tr>`}).join("");
+ const rows=events.map(e=>{const s=statusFor(e);const tenderName=String(e.t.tenderName||e.t.name||"Untitled Tender");const tenderRef=String(e.t.bidRef||e.t.tenderNo||e.t.stageData?.published?.tenderRef||"—");return `<tr class="clickable" data-open="${esc(e.t.id)}"><td>${displayDateEsc(e.date)}</td><td><span class="badge ${s.cls}">${s.label}</span></td><td>${esc(e.type)}</td><td>${esc(tenderRef)}</td><td><strong>${esc(tenderName)}</strong></td><td>${esc(e.action)}</td><td>${esc(stageName(e.t.stageIndex))}</td></tr>`}).join("");
  $("#app").innerHTML=`<div class="title">Tender Due Dates & Key Actions</div><div class="muted" style="margin-bottom:16px">Pending Bid Closing, PBG and Delivery actions are shown. Bid Closing remains until the technical bid opening is recorded. Paid PBGs and completed/delivered items are excluded from the due-date list.</div>
  <div class="card"><div class="tablewrap"><table class="calendar-table"><thead><tr><th>Date</th><th>Due Status</th><th>Event</th><th>Tender No.</th><th>Tender</th><th>Action</th><th>Stage</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No pending due dates or key actions.</td></tr>'}</tbody></table></div></div>`;
  bindOpenRows();
