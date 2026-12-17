@@ -1865,12 +1865,14 @@ function notificationEvents(){
     const notRequired=String(p.required||p.pbgRequired||'').toLowerCase()==='no'||String(p.status||'').toLowerCase()==='not required';
     if(hasPlacedContractOrder(t)&&p.dueDate&&!paid&&!notRequired){
       const d=new Date(p.dueDate+"T00:00:00"),n=new Date(now+"T00:00:00"),diff=Math.floor((d-n)/86400000);
-      if(diff<=0)out.push({kind:diff<0?"PBG Overdue":"PBG Due Today",date:p.dueDate,title:"PBG Due",detail:t.tenderName,t});
-      else if(diff<=7)out.push({kind:"PBG Upcoming",date:p.dueDate,title:"PBG Due",detail:`${t.tenderName} — due in ${diff} day(s)`,t});
+      const tenderLabel=String(t.tenderName||t.name||"Untitled Tender").trim();
+      const tenderRef=String(t.bidRef||t.tenderNo||p.tenderRef||"Tender reference not recorded").trim();
+      if(diff<=0)out.push({kind:diff<0?"PBG Overdue":"PBG Due Today",date:p.dueDate,title:tenderLabel+" — PBG Due",detail:tenderRef+" — "+(diff<0?Math.abs(diff)+" day(s) overdue":"due today"),t});
+      else if(diff<=7)out.push({kind:"PBG Upcoming",date:p.dueDate,title:tenderLabel+" — PBG Due",detail:tenderRef+" — due in "+diff+" day(s)",t});
     }
     const bv=tenderBidValidity(t);
     if(!bv.stopped&&bv.remaining!==null&&bv.remaining<=40&&bv.remaining>0)
-      out.push({kind:"Bid Validity",date:bv.expiry,title:`Bid validity: ${bv.remaining} day(s) left`,detail:t.tenderName,t});
+      out.push({kind:"Bid Validity",date:bv.expiry,title:String(t.tenderName||t.name||"Untitled Tender")+" — Bid Validity",detail:String(t.bidRef||t.tenderNo||"Tender reference not recorded")+" — "+bv.remaining+" day(s) left",t});
   });
   todos.filter(x=>!x.done&&x.dueDate).forEach(x=>{
     const d=new Date(x.dueDate+"T00:00:00"),n=new Date(now+"T00:00:00"),diff=Math.floor((d-n)/86400000);
@@ -1993,7 +1995,7 @@ function calendarEventsForMonth(year,month){
     if(!date)return;
     const d=new Date(date+"T00:00:00");
     if(!Number.isNaN(d.getTime())&&d.getFullYear()===year&&d.getMonth()===month)
-      ev.push({date,title:"Bid End Date",detail:`${t.tenderName||"Untitled Tender"} — ${t.bidRef||pub.tenderRef||"Tender reference not recorded"}`,kind:"Bid Closing",t,action:"Bid end date"});
+      ev.push({date,title:(t.tenderName||t.name||"Untitled Tender")+" — Bid End Date",detail:t.bidRef||t.tenderNo||pub.tenderRef||"Tender reference not recorded",kind:"Bid Closing",t,action:"Bid end date"});
   });
   // notificationEvents() also contains To-Do reminders. Exclude those here,
   // because the To-Do records are added separately below; otherwise each item
@@ -3499,12 +3501,53 @@ function renderPaymentManagement(){
   const bindPaymentEditors=()=>{document.querySelectorAll('[data-pm-edit]').forEach(b=>b.onclick=()=>{const t=tenders.find(x=>String(x.id)===b.dataset.pmEdit);const i=Number(b.dataset.i),x=t?.postAward?.payments?.[i];if(!t||!x)return;const dlg=document.createElement('div');dlg.className='modal-overlay';dlg.style.cssText='position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';dlg.innerHTML=`<div style='background:var(--card,#fff);color:var(--text,#111);padding:22px;border-radius:14px;width:min(760px,96vw);max-height:90vh;overflow:auto'><h2>Edit Invoice / Payment</h2><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px'><label>Invoice Number<input id='pme-no' value='${escPM(x.invoiceNo||'')}'></label><label>Invoice Date<input id='pme-date' type='date' value='${escPM(x.invoiceDate||'')}'></label><label>Invoice Amount<input id='pme-amount' type='number' step='0.01' value='${escPM(x.invoiceAmount||0)}'></label><label>Due Date<input id='pme-due' type='date' value='${escPM(x.dueDate||'')}'></label><label>Deductions<input id='pme-ded' type='number' step='0.01' value='${escPM(x.deductions||0)}'></label><label>Total Paid<input id='pme-paid' type='number' step='0.01' value='${escPM(x.paidAmount||0)}'></label><label>Payment Date<input id='pme-pdate' type='date' value='${escPM(x.paymentDate||'')}'></label><label>Voucher / Transaction Reference<input id='pme-voucher' value='${escPM(x.voucher||'')}'></label><label style='grid-column:1/-1'>Payment Details / Remarks<textarea id='pme-details' rows='3'>${escPM(x.paymentDetails||'')}</textarea></label></div><div style='display:flex;gap:10px;justify-content:flex-end;margin-top:18px'><button class='btn' id='pme-cancel'>Cancel</button><button class='btn primary' id='pme-save'>Save Changes</button></div></div>`;document.body.appendChild(dlg);dlg.querySelector('#pme-cancel').onclick=()=>dlg.remove();dlg.querySelector('#pme-save').onclick=()=>{x.invoiceNo=dlg.querySelector('#pme-no').value;x.invoiceDate=dlg.querySelector('#pme-date').value;x.invoiceAmount=dlg.querySelector('#pme-amount').value;x.dueDate=dlg.querySelector('#pme-due').value;x.deductions=dlg.querySelector('#pme-ded').value;x.paidAmount=dlg.querySelector('#pme-paid').value;x.paymentDate=dlg.querySelector('#pme-pdate').value;x.voucher=dlg.querySelector('#pme-voucher').value;x.paymentDetails=dlg.querySelector('#pme-details').value;pmSelectedTenderId=t.id;saveLocal();dlg.remove();renderPaymentManagement();};});};
   bindPaymentEditors();
   document.querySelectorAll('[data-pm-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-pm-tab]').forEach(x=>x.classList.toggle('active',x===b));const panel=$('#pmTabPanel');if(!panel||!selected)return;const tab=b.dataset.pmTab;if(tab==='payment'){renderPaymentManagement();return;}let content='';if(tab==='order')content=`<div class="pm-info-grid"><div><small>Order Reference</small><b>${escPM(order.orderRef||'—')}</b></div><div><small>Order Date</small><b>${escPM(order.orderDate||'—')}</b></div><div><small>Order Value</small><b>${money(num(order.orderValue))}</b></div><div><small>Vendor</small><b>${escPM(vendor(selected))}</b></div><div><small>Project Site</small><b>${escPM(selected.projectName||'—')}</b></div></div>`;else if(tab==='delivery')content=`<div class="pm-empty">Delivery records are managed in the selected tender's Post-Award workspace.</div>`;else if(tab==='installation')content=`<div class="pm-info-grid"><div><small>Installation Date</small><b>${escPM(selected.postAward?.installation?.date||selected.postAward?.installationDate||'—')}</b></div><div><small>Status</small><b>${escPM(selected.postAward?.installation?.status||'—')}</b></div><div><small>Remarks</small><b>${escPM(selected.postAward?.installation?.remarks||'—')}</b></div></div>`;else if(tab==='warranty')content=`<div class="pm-info-grid"><div><small>Warranty Start</small><b>${escPM(selected.postAward?.warrantyStart||'—')}</b></div><div><small>Warranty End</small><b>${escPM(selected.postAward?.warrantyEnd||'—')}</b></div><div><small>AMC Start</small><b>${escPM(selected.postAward?.amcStart||'—')}</b></div><div><small>AMC End</small><b>${escPM(selected.postAward?.amcEnd||'—')}</b></div></div>`;else content=`<div class="pm-empty">Documents and correspondence are managed in the selected tender's workspace.</div>`;panel.innerHTML=content;});
-  const applyFilters=()=>{const q=$('#pmSearch').value.toLowerCase(),fy=$('#pmFY').value,site=$('#pmSite').value,v=$('#pmVendor').value,st=$('#pmStatus').value;
-    const filtered=all.filter(r=>{const text=`${r.t.tenderName||''} ${r.t.projectName||''} ${vendor(r.t)} ${r.t.stageData?.contract_order?.orderRef||''} ${r.x.invoiceNo||''}`.toLowerCase();return (!q||text.includes(q))&&(!fy||fyOf(r.x.invoiceDate)===fy)&&(!site||r.t.projectName===site)&&(!v||vendor(r.t)===v)&&(!st||r.status===st);});
-    const agg={inv:0,paid:0,ded:0,net:0,bal:0,overdue:0};filtered.forEach(r=>{agg.inv+=r.inv;agg.paid+=r.paid;agg.ded+=r.ded;agg.net+=r.net;agg.bal+=r.bal;if(r.status==='Overdue')agg.overdue+=r.bal;});
-    const right=$('#pmDetail');if(right)right.innerHTML=`<div class="pm-selected-head"><div><h2>Filtered Payment Dashboard</h2><div class="pm-meta-line">${filtered.length} matching invoice record(s)</div></div></div><div class="pm-kpis"><div><small>Total Invoiced</small><b>${money(agg.inv)}</b></div><div><small>Deductions</small><b>${money(agg.ded)}</b></div><div><small>Net Payable</small><b>${money(agg.net)}</b></div><div><small>Total Paid</small><b>${money(agg.paid)}</b></div><div><small>Outstanding</small><b>${money(agg.bal)}</b></div><div><small>Overdue</small><b>${money(agg.overdue)}</b></div></div><h3 style="margin:16px 12px">Filtered Invoice Records</h3><div class="tablewrap"><table class="pm-detail-table"><thead><tr><th>Tender</th><th>Order Ref.</th><th>Vendor</th><th>Invoice No.</th><th>Date</th><th>Amount</th><th>Paid</th><th>Outstanding</th><th>Status</th><th>Action</th></tr></thead><tbody>${filtered.map(r=>`<tr><td>${escPM(r.t.tenderName||'—')}</td><td>${escPM(r.t.stageData?.contract_order?.orderRef||'—')}</td><td>${escPM(vendor(r.t))}</td><td>${escPM(r.x.invoiceNo||'—')}</td><td>${escPM(r.x.invoiceDate||'—')}</td><td>${money(r.inv)}</td><td>${money(r.paid)}</td><td>${money(r.bal)}</td><td>${escPM(r.status)}</td><td><button class="btn small" data-pm-edit="${escPM(r.t.id)}" data-i="${r.i}">Edit</button></td></tr>`).join('')||'<tr><td colspan="10">No invoice records match the selected filters.</td></tr>'}</tbody></table></div>`;bindPaymentEditors();
-    const leftQ=($('#pmTenderSearch')?.value||'').trim().toLowerCase(),lifecycle=$('#pmLifecycleFilter')?.value||'',billStatus=$('#pmBillFilter')?.value||'';document.querySelectorAll('[data-pm-select]').forEach(b=>{const txt=[b.dataset.tendername,b.dataset.bid,b.dataset.order,b.dataset.lifecycle].join(' ').toLowerCase(),life=b.dataset.lifecycle||'',bill=b.dataset.billstatus||'';const lm=!lifecycle||(lifecycle==='Active'&&life==='Active')||(lifecycle==='Completed'&&life==='Completed')||(lifecycle==='Scrapped'&&life==='Scrapped');const bm=!billStatus||(billStatus==='Bill Entered'&&bill!=='Bill Pending')||bill===billStatus;b.style.display=(!leftQ||txt.includes(leftQ))&&lm&&bm?'':'none';});document.querySelectorAll('[data-pm-select]').forEach(b=>{const t=eligible.find(x=>String(x.id)===b.dataset.pmSelect),rr=all.filter(x=>String(x.t.id)===b.dataset.pmSelect);const tenderMatch=!!t&&(!q||`${t.tenderName} ${t.projectName} ${vendor(t)} ${t.stageData?.contract_order?.orderRef} ${rr.map(x=>x.x.invoiceNo).join(' ')}`.toLowerCase().includes(q))&&(!site||t.projectName===site)&&(!v||vendor(t)===v);const invoiceMatch=!rr.length?(!fy&&!st):rr.some(x=>(!fy||fyOf(x.x.invoiceDate)===fy)&&(!st||x.status===st));b.style.display=b.style.display!=='none'&&tenderMatch&&invoiceMatch?'':'none';});};
-  ['pmSearch','pmFY','pmSite','pmVendor','pmStatus'].forEach(id=>$('#'+id).addEventListener(id==='pmSearch'?'input':'change',applyFilters));$('#pmReset').onclick=()=>{['pmSearch','pmFY','pmSite','pmVendor','pmStatus'].forEach(id=>$('#'+id).value='');applyFilters();};applyFilters();
+  const applyFilters=()=>{
+    const q=($('#pmSearch')?.value||'').trim().toLowerCase(),fy=$('#pmFY')?.value||'',site=$('#pmSite')?.value||'',v=$('#pmVendor')?.value||'',st=$('#pmStatus')?.value||'';
+    const matchesTender=t=>{
+      const rr=all.filter(r=>String(r.t.id)===String(t.id));
+      const text=`${t.tenderName||''} ${t.nitNo||t.bidRef||''} ${t.projectName||''} ${vendor(t)} ${t.stageData?.contract_order?.orderRef||''} ${rr.map(r=>r.x.invoiceNo||'').join(' ')}`.toLowerCase();
+      return (!q||text.includes(q))&&(!site||(t.projectName||'—')===site)&&(!v||vendor(t)===v)&&
+        (!fy?true:rr.some(r=>fyOf(r.x.invoiceDate)===fy))&&
+        (!st?true:rr.some(r=>r.status===st));
+    };
+    const filtered=all.filter(r=>{
+      const text=`${r.t.tenderName||''} ${r.t.nitNo||r.t.bidRef||''} ${r.t.projectName||''} ${vendor(r.t)} ${r.t.stageData?.contract_order?.orderRef||''} ${r.x.invoiceNo||''}`.toLowerCase();
+      return (!q||text.includes(q))&&(!fy||fyOf(r.x.invoiceDate)===fy)&&(!site||(r.t.projectName||'—')===site)&&(!v||vendor(r.t)===v)&&(!st||r.status===st);
+    });
+    const matchingTenders=eligible.filter(matchesTender);
+    const agg={inv:0,paid:0,ded:0,net:0,bal:0,overdue:0};
+    filtered.forEach(r=>{agg.inv+=r.inv;agg.paid+=r.paid;agg.ded+=r.ded;agg.net+=r.net;agg.bal+=r.bal;if(r.status==='Overdue')agg.overdue+=r.bal;});
+    const tenderRows=matchingTenders.map(t=>{
+      const rr=filtered.filter(r=>String(r.t.id)===String(t.id));
+      const inv=rr.reduce((a,r)=>a+r.inv,0),paid=rr.reduce((a,r)=>a+r.paid,0),bal=rr.reduce((a,r)=>a+r.bal,0);
+      return `<tr class="clickable" data-pm-filter-open="${escPM(t.id)}"><td><strong>${escPM(t.tenderName||'—')}</strong><div class="muted">${escPM(t.nitNo||t.bidRef||'No bid reference')}</div></td><td>${escPM(t.stageData?.contract_order?.orderRef||'—')}</td><td>${escPM(vendor(t))}</td><td>${escPM(t.projectName||'—')}</td><td>${rr.length}</td><td>${money(inv)}</td><td>${money(paid)}</td><td>${money(bal)}</td></tr>`;
+    }).join('');
+    const right=$('#pmDetail');
+    if(right)right.innerHTML=`<div class="pm-selected-head"><div><h2>Filtered Tender & Payment Details</h2><div class="pm-meta-line">${matchingTenders.length} matching tender(s) · ${filtered.length} matching invoice record(s). Click a tender to open its full payment workspace.</div></div></div>
+      <div class="pm-kpis"><div><small>Total Invoiced</small><b>${money(agg.inv)}</b></div><div><small>Deductions</small><b>${money(agg.ded)}</b></div><div><small>Net Payable</small><b>${money(agg.net)}</b></div><div><small>Total Paid</small><b>${money(agg.paid)}</b></div><div><small>Outstanding</small><b>${money(agg.bal)}</b></div><div><small>Overdue</small><b>${money(agg.overdue)}</b></div></div>
+      <h3 style="margin:16px 12px">Matching Tenders</h3><div class="tablewrap"><table class="pm-detail-table"><thead><tr><th>Tender / Bid Ref.</th><th>Order Ref.</th><th>Vendor</th><th>Project / Site</th><th>Invoices</th><th>Invoiced</th><th>Paid</th><th>Outstanding</th></tr></thead><tbody>${tenderRows||'<tr><td colspan="8">No tenders match the selected filters.</td></tr>'}</tbody></table></div>
+      <h3 style="margin:16px 12px">Matching Invoice Records</h3><div class="tablewrap"><table class="pm-detail-table"><thead><tr><th>Tender</th><th>Order Ref.</th><th>Vendor</th><th>Invoice No.</th><th>Date</th><th>Amount</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead><tbody>${filtered.map(r=>`<tr><td>${escPM(r.t.tenderName||'—')}</td><td>${escPM(r.t.stageData?.contract_order?.orderRef||'—')}</td><td>${escPM(vendor(r.t))}</td><td>${escPM(r.x.invoiceNo||'—')}</td><td>${escPM(r.x.invoiceDate||'—')}</td><td>${money(r.inv)}</td><td>${money(r.paid)}</td><td>${money(r.bal)}</td><td>${escPM(r.status)}</td></tr>`).join('')||'<tr><td colspan="9">No invoice records match the selected filters.</td></tr>'}</tbody></table></div>`;
+    const leftQ=($('#pmTenderSearch')?.value||'').trim().toLowerCase(),lifecycle=$('#pmLifecycleFilter')?.value||'',billStatus=$('#pmBillFilter')?.value||'';
+    document.querySelectorAll('[data-pm-select]').forEach(b=>{
+      const t=eligible.find(x=>String(x.id)===b.dataset.pmSelect),rr=all.filter(x=>String(x.t.id)===b.dataset.pmSelect);
+      const txt=[b.dataset.tendername,b.dataset.bid,b.dataset.order,b.dataset.lifecycle].join(' ').toLowerCase(),life=b.dataset.lifecycle||'',bill=b.dataset.billstatus||'';
+      const lm=!lifecycle||(lifecycle==='Active'&&life==='Active')||(lifecycle==='Completed'&&life==='Completed')||(lifecycle==='Scrapped'&&life==='Scrapped');
+      const bm=!billStatus||(billStatus==='Bill Entered'&&bill!=='Bill Pending')||bill===billStatus;
+      const tenderMatch=!!t&&(!leftQ||txt.includes(leftQ))&&lm&&bm&&matchesTender(t);
+      b.style.display=tenderMatch?'':'none';
+    });
+    right?.querySelectorAll('[data-pm-filter-open]').forEach(row=>row.addEventListener('click',()=>{
+      pmSelectedTenderId=row.dataset.pmFilterOpen;renderPaymentManagement();
+    }));
+  };
+  ['pmSearch','pmFY','pmSite','pmVendor','pmStatus'].forEach(id=>$('#'+id)?.addEventListener(id==='pmSearch'?'input':'change',applyFilters));
+  $('#pmReset')?.addEventListener('click',()=>{
+    ['pmSearch','pmFY','pmSite','pmVendor','pmStatus','pmTenderSearch','pmLifecycleFilter','pmBillFilter'].forEach(id=>{const el=$('#'+id);if(el)el.value='';});
+    applyFilters();
+  });
+  $('#pmTenderSearch')?.addEventListener('input',applyFilters);
+  ['pmLifecycleFilter','pmBillFilter'].forEach(id=>$('#'+id)?.addEventListener('change',applyFilters));
+  applyFilters();
 }
 
 function renderContractOrders(){
@@ -3828,7 +3871,8 @@ function renderCalendar(){
    const pub=t.stageData?.published||{};
    const opening=t.stageData?.technical_opened||{};
    const bidClosed=!!(opening.openingDate||t.technicalBidOpenedOn);
-   if(pub.closingDate && !bidClosed)events.push({date:pub.closingDate,type:"Bid Closing",t,action:"Bid closing / monitor tender"});
+   const bidEndDate=String(pub.closingDate||t.bidEndDate||t.closingDate||"").trim();
+   if(bidEndDate && !bidClosed)events.push({date:bidEndDate,type:"Bid Closing",t,action:"Bid closing / monitor tender"});
 
    // PBG Due is shown ONLY when PBG is still pending.
    const p=t.stageData?.pbg_payment||{};
@@ -3854,7 +3898,7 @@ function renderCalendar(){
    if(diff===1)return {label:"Due Tomorrow",cls:"warn"};
    return {label:`Due in ${diff} day(s)`,cls:diff<=7?"warn":"good"};
  };
- const rows=events.map(e=>{const s=statusFor(e);return `<tr class="clickable" data-open="${esc(e.t.id)}"><td>${displayDateEsc(e.date)}</td><td><span class="badge ${s.cls}">${s.label}</span></td><td>${esc(e.type)}</td><td>${esc(e.t.bidRef||"—")}</td><td>${esc(e.t.tenderName)}</td><td>${esc(e.action)}</td><td>${esc(stageName(e.t.stageIndex))}</td></tr>`}).join("");
+ const rows=events.map(e=>{const s=statusFor(e);const tenderName=String(e.t.tenderName||e.t.name||"Untitled Tender");const tenderRef=String(e.t.bidRef||e.t.tenderNo||e.t.stageData?.published?.tenderRef||"—");return `<tr class="clickable" data-open="${esc(e.t.id)}"><td>${displayDateEsc(e.date)}</td><td><span class="badge ${s.cls}">${s.label}</span></td><td>${esc(e.type)}</td><td>${esc(tenderRef)}</td><td><strong>${esc(tenderName)}</strong></td><td>${esc(e.action)}</td><td>${esc(stageName(e.t.stageIndex))}</td></tr>`}).join("");
  $("#app").innerHTML=`<div class="title">Tender Due Dates & Key Actions</div><div class="muted" style="margin-bottom:16px">Pending Bid Closing, PBG and Delivery actions are shown. Bid Closing remains until the technical bid opening is recorded. Paid PBGs and completed/delivered items are excluded from the due-date list.</div>
  <div class="card"><div class="tablewrap"><table class="calendar-table"><thead><tr><th>Date</th><th>Due Status</th><th>Event</th><th>Tender No.</th><th>Tender</th><th>Action</th><th>Stage</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No pending due dates or key actions.</td></tr>'}</tbody></table></div></div>`;
  bindOpenRows();
@@ -6624,15 +6668,22 @@ body.theme-cosmic .metric b{color:#fff!important}
  }
  bindPhaseBStats();
 
- function showCyclePairDetails(pairIndex){
-   const pair=pairs[pairIndex];if(!pair)return;
-   const rows=active2().map(t=>{const from=stageDate2(t,pair[1]),to=stageDate2(t,pair[2]),days=diff2(from,to);return {t,from,to,days};}).filter(x=>x.from&&x.to&&x.days!=null&&x.days>=0);
-   const body=rows.map(x=>'<tr class="clickable" data-cycle-open="'+e2(x.t.id)+'"><td>'+e2(x.t.bidRef||'—')+'</td><td>'+e2(x.t.tenderName||'—')+'</td><td>'+e2(x.t.indentingDept||'—')+'</td><td>'+e2(x.t.projectName||'—')+'</td><td>'+e2(fmtB(x.from))+'</td><td>'+e2(fmtB(x.to))+'</td><td><b>'+x.days+' days</b></td></tr>').join('');
-   const existing=document.getElementById('cyclePairDetailModal');existing?.remove();
-   document.body.insertAdjacentHTML('beforeend','<div class="action-detail-modal" id="cyclePairDetailModal"><div class="action-detail-panel" style="max-width:1180px;width:96vw"><button type="button" class="action-detail-close" id="closeCyclePairDetail">✕ Close</button><h2>'+e2(pair[0])+'</h2><div class="muted" style="margin:6px 0 12px">'+rows.length+' tender(s) included. Only tenders with both dates recorded and a non-negative date difference are counted. Average = arithmetic mean rounded to the nearest whole day; longest = maximum recorded duration.</div><div class="tablewrap"><table><thead><tr><th>Tender / Bid Ref.</th><th>Tender Name</th><th>Department</th><th>Project / Site</th><th>From Date</th><th>To Date</th><th>Duration</th></tr></thead><tbody>'+ (body||'<tr><td colspan="7">No tenders meet the calculation criteria for this milestone pair.</td></tr>')+'</tbody></table></div></div></div>');
-   const modal=document.getElementById('cyclePairDetailModal');document.getElementById('closeCyclePairDetail')?.addEventListener('click',()=>modal.remove());modal?.addEventListener('click',e=>{if(e.target===modal)modal.remove()});modal?.querySelectorAll('[data-cycle-open]').forEach(row=>row.addEventListener('click',()=>{const id=row.dataset.cycleOpen;modal.remove();selectedId=id;openTender()}));
- }
- function renderPhase2(){const host=document.getElementById('phase2ManagementHost');if(!host)return;const ts=active2();const cycles=pairs.map(x=>{const v=ts.map(t=>diff2(stageDate2(t,x[1]),stageDate2(t,x[2]))).filter(n=>n!=null&&n>=0);return {label:x[0],count:v.length,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null,max:v.length?Math.max(...v):null}});const totalAvg=cycles.slice(1,-1).filter(x=>x.avg!=null).reduce((a,b)=>a+b.avg,0);const cycleRows=cycles.map((x,i)=>'<tr class="clickable cycle-detail-trigger" data-cycle-pair="'+i+'" title="Click to view the tenders included in this calculation"><td>'+e2(x.label)+'</td><td><button type="button" class="btn small" data-cycle-pair="'+i+'" aria-label="View '+e2(x.count)+' tenders">'+x.count+'</button></td><td>'+(x.avg==null?'—':x.avg+' days')+'</td><td>'+(x.max==null?'—':x.max+' days')+'</td></tr>').join('');const totalRow='<tr><th colspan="2" style="text-align:right">TOTAL OF AVERAGE DAYS (TECHNICAL BID OPENING → CONTRACT ORDER)</th><th>'+totalAvg+' DAYS</th><th>—</th></tr>';host.innerHTML='<div class="card p2-section"><div class="toolbar"><div><h2 style="margin:0">Procurement Cycle-Time</h2><div class="muted">Calculated only where both milestone dates are recorded. Blank optional dates are ignored. The standard 120-day cycle runs from Technical Bid Opening to Contract Order; Contract Order → Delivery is tracked separately and excluded from the 120-day total.</div></div></div><div class="tablewrap"><table><thead><tr><th>Milestone Pair</th><th>Records</th><th>Average Days</th><th>Longest Recorded</th></tr></thead><tbody>'+cycleRows+totalRow+'</tbody></table></div></div>'+renderSlaB(phaseBRows(ts));host.querySelectorAll("[data-cycle-pair]").forEach(el=>el.addEventListener("click",()=>showCyclePairDetails(Number(el.dataset.cyclePair))));}
+ function showMilestonePairDetails(pairIndex){
+  const pair=pairs[pairIndex];if(!pair)return;
+  const rows=active2().map(t=>({t,start:stageDate2(t,pair[1]),end:stageDate2(t,pair[2])}))
+    .map(x=>({...x,days:diff2(x.start,x.end)})).filter(x=>x.days!=null&&x.days>=0)
+    .sort((a,b)=>b.days-a.days);
+  const total=rows.reduce((sum,x)=>sum+x.days,0),avg=rows.length?Math.round(total/rows.length):null,max=rows.length?rows[0].days:null;
+  const body=rows.map(x=>'<tr class="clickable" data-milestone-tender="'+e2(x.t.id)+'"><td>'+e2(x.t.bidRef||x.t.tenderNo||'—')+'</td><td><strong>'+e2(x.t.tenderName||'Untitled Tender')+'</strong></td><td>'+e2(fmtB(x.start))+'</td><td>'+e2(fmtB(x.end))+'</td><td><strong>'+x.days+' days</strong></td></tr>').join('');
+  document.getElementById('milestonePairDetailModal')?.remove();
+  document.body.insertAdjacentHTML('beforeend',`<div class="action-detail-modal" id="milestonePairDetailModal" style="z-index:10060"><div class="action-detail-panel" style="max-width:1050px;width:96vw"><button type="button" class="action-detail-close" id="closeMilestonePairDetail">✕ Close</button><h2>Calculation Details</h2><h3 style="margin:4px 0 10px">${e2(pair[0])}</h3><div class="muted" style="margin-bottom:12px">Basis: actual dates recorded in each tender's stage details. Duration = end date minus start date in calendar days. Only tenders with both valid dates and a non-negative duration are included; blank or invalid dates and negative durations are excluded.</div><div class="kpirow"><div class="metric">Included Records<b>${rows.length}</b></div><div class="metric">Total Days<b>${total}</b></div><div class="metric">Average Days<b>${avg==null?'—':avg}</b></div><div class="metric">Longest Recorded<b>${max==null?'—':max+' days'}</b></div></div><div class="muted" style="margin:10px 0">Average = total of individual durations ÷ included records, rounded to the nearest whole day. Click a tender row to open its full record.</div><div class="tablewrap"><table><thead><tr><th>Tender / Bid Ref</th><th>Tender Name</th><th>Start Date</th><th>End Date</th><th>Duration</th></tr></thead><tbody>${body||'<tr><td colspan="5">No tenders have both milestone dates recorded for this pair.</td></tr>'}</tbody></table></div></div></div>`);
+  const modal=document.getElementById('milestonePairDetailModal');
+  document.getElementById('closeMilestonePairDetail')?.addEventListener('click',()=>modal.remove());
+  modal?.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+  modal?.querySelectorAll('[data-milestone-tender]').forEach(row=>row.addEventListener('click',()=>{const id=row.dataset.milestoneTender;modal.remove();selectedId=id;openTender()}));
+}
+function renderPhase2(){const host=document.getElementById('phase2ManagementHost');if(!host)return;const ts=active2();const cycles=pairs.map((x,i)=>{const v=ts.map(t=>diff2(stageDate2(t,x[1]),stageDate2(t,x[2]))).filter(n=>n!=null&&n>=0);return {index:i,label:x[0],count:v.length,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null,max:v.length?Math.max(...v):null}});const totalAvg=cycles.slice(1,-1).filter(x=>x.avg!=null).reduce((a,b)=>a+b.avg,0);const cycleRows=cycles.map(x=>'<tr class="clickable" data-milestone-pair="'+x.index+'" title="Click to see the calculation and included tenders"><td>'+e2(x.label)+' <span class="muted">↗ Details</span></td><td>'+x.count+'</td><td>'+(x.avg==null?'—':x.avg+' days')+'</td><td>'+(x.max==null?'—':x.max+' days')+'</td></tr>').join('');const totalRow='<tr><th colspan="2" style="text-align:right">TOTAL OF AVERAGE DAYS (TECHNICAL BID OPENING → CONTRACT ORDER)</th><th>'+totalAvg+' DAYS</th><th>—</th></tr>';host.innerHTML='<div class="card p2-section"><div class="toolbar"><div><h2 style="margin:0">Procurement Cycle-Time</h2><div class="muted">Calculated only where both milestone dates are recorded. Blank optional dates are ignored. The standard 120-day cycle runs from Technical Bid Opening to Contract Order; Contract Order → Delivery is tracked separately and excluded from the 120-day total.</div></div></div><div class="tablewrap"><table><thead><tr><th>Milestone Pair</th><th>Records</th><th>Average Days</th><th>Longest Recorded</th></tr></thead><tbody>'+cycleRows+totalRow+'</tbody></table></div><div class="muted" style="margin-top:8px">Select any milestone pair to inspect its calculation, included tender records, dates and durations.</div></div>'+renderSlaB(phaseBRows(ts));}
+document.addEventListener('click',e=>{const row=e.target.closest('[data-milestone-pair]');if(row)showMilestonePairDetails(Number(row.dataset.milestonePair));});
 
 
  const baseReports=renderReports;
@@ -8152,5 +8203,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </script>
 
 
+
+<style id="tender-register-modal-viewport-fix-v7-0-34">
+.action-detail-modal{position:fixed!important;inset:0!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:20px 12px!important;box-sizing:border-box!important}
+.action-detail-panel{width:min(1050px,96vw)!important;max-height:calc(100vh - 40px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;margin:auto!important}
+.action-detail-panel .tablewrap{max-height:min(55vh,620px);overflow:auto}
+@media(max-width:650px){.action-detail-modal{padding:8px!important}.action-detail-panel{width:100%!important;max-height:calc(100vh - 16px)!important;padding:14px!important}.action-detail-panel .tablewrap{max-height:50vh}}
+</style>
 </body>
 </html>
