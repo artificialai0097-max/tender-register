@@ -7967,7 +7967,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     try{
       if(!user)throw new Error("Sign in first.");
       if(cloudPayload&&!confirm("Replace the cloud register with this browser's current register? A cloud backup will be created first."))return;
-      if(cloudPayload){const b=await client.rpc("create_tender_register_backup",{p_label:"Before browser-to-cloud replacement"});if(b.error)throw b.error;}
+      if(cloudPayload){const b=await client.rpc("create_tender_register_backup",{p_label:"Before browser-to-cloud replacement"});if(b.error)throw b.error;await refreshCloudBackups();}
       const snap=await fullSnapshot();
       await pushSnapshot(snap);
       alert("Current register uploaded to the private cloud.");
@@ -7978,7 +7978,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       const raw=JSON.parse(await file.text());
       if(!raw||!Array.isArray(raw.tenders))throw new Error("The selected JSON does not contain a tender register.");
       if(cloudPayload&&!confirm("This will replace the current cloud register with the selected JSON backup. A cloud snapshot will be created first. Continue?"))return;
-      if(cloudPayload){const b=await client.rpc("create_tender_register_backup",{p_label:"Before JSON backup import"});if(b.error)throw b.error;}
+      if(cloudPayload){const b=await client.rpc("create_tender_register_backup",{p_label:"Before JSON backup import"});if(b.error)throw b.error;await refreshCloudBackups();}
       if(!raw.tenders.length)throw new Error("The selected backup contains zero tenders. Import cancelled.");
       await applySnapshot(raw);
       const snap=await fullSnapshot();
