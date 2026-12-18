@@ -97,3 +97,14 @@ LIMITATIONS / HONEST TEST STATUS
 
 
 Version 7.0.9 dashboard print refinement: Procurement Estimate section adapts to the selected status filter and avoids repeating the Active estimate when Active is already selected. Data records and storage logic are unchanged.
+
+
+CLOUD BACKUP MANAGER — LATEST 20 RETENTION
+-----------------------------------------
+- The Cloud Portal now lists the 20 most recent saved cloud backups, newest first.
+- Select any listed backup and choose "Load Selected Backup" to restore it to the current browser. This does not change the live cloud register.
+- "Load Cloud Register" continues to load the current live cloud register.
+- After checking a selected historical backup, use "Upload Current Register" only if you deliberately want to replace the live cloud register. The app creates a safety backup before replacement.
+- Run cloud-backup-retention-migration.sql ONCE in the existing Supabase project's SQL Editor before using this feature. It adds owner-only delete permission, creates a backup-history index, removes existing backups older than the newest 20 per owner, and updates the backup RPC to enforce the 20-backup limit on every new backup.
+- The migration does not delete or modify the live tender_register_state row, local browser backups, downloaded JSON files, tender documents or Supabase Storage files.
+- The migration is additive and is intended for the existing v2 Supabase schema. Do not rerun supabase-schema.sql on an existing project.
