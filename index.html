@@ -2667,6 +2667,8 @@ chips.addEventListener("click",e=>{const b=e.target.closest("[data-v239-remove]"
 }}catch(e){console.warn("Consignee editor enhancement skipped",e)}return r};
 const oldCollect=collectTender;
 collectTender=function(t){const r=oldCollect.apply(this,arguments);if(document.getElementById("v239ConsigneePanel")){t.consigneeLocations=uniq([...document.querySelectorAll("#v239ConsigneeChips > span > span:first-child")].map(x=>x.textContent.trim()))}return r};
+const oldTenderMatches239=tenderMatches;
+tenderMatches=function(t){if(oldTenderMatches239.apply(this,arguments))return true;const q=String(searchTerm||"").trim().toLowerCase();return !!q&&String((t.consigneeLocations||[]).join(" ")).toLowerCase().includes(q)&&(filterStage==="all"||Number(t.stageIndex)===Number(filterStage))};
 const oldSaveTodos=saveTodos;
 saveTodos=function(){oldSaveTodos.apply(this,arguments);try{if(typeof queueCurrentPersistStore==="function")queueCurrentPersistStore()}catch(e){}};
 const oldRenderTodo=renderTodo;
@@ -2680,7 +2682,7 @@ due&&due.addEventListener("change",()=>{const x=document.getElementById("v239Rem
 }
 document.querySelectorAll("#app [data-todo-edit]").forEach(b=>{
 const card=b.closest(".todo-card"),x=todos.find(z=>String(z.id)===String(b.dataset.todoEdit));
-if(!card||!x||card.querySelector("[data-v239-reminder-input]"))return;
+if(!card||!x||x.done||card.querySelector("[data-v239-reminder-input]"))return;
 const area=document.createElement("div");area.style.cssText="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px";
 area.innerHTML='<label style="margin:0;font-size:11px" for="v239-rem-'+E(x.id)+'">Reminder</label><input data-v239-reminder-input="'+E(x.id)+'" id="v239-rem-'+E(x.id)+'" type="datetime-local" style="width:auto;min-width:190px;padding:6px" value="'+E(x.remindAt||"")+'"><button class="btn small" type="button" data-v239-save-reminder="'+E(x.id)+'">Save reminder</button><button class="btn small" type="button" data-v239-snooze="'+E(x.id)+'">Remind me later</button><button class="btn small good" type="button" data-v239-complete="'+E(x.id)+'">Complete</button>';
 card.querySelector(".todo-main")&&card.querySelector(".todo-main").appendChild(area);
