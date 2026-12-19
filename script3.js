@@ -457,7 +457,7 @@
         // Commit the verified encrypted register, then write ordinary app and
         // authoritative recovery snapshots. Each secondary write is isolated.
         localStorage.setItem(DATA_KEY,JSON.stringify(blob));
-        try{saveLocal()}catch(e){console.warn("Restored app-data save skipped",e)}
+        try{window.TenderRegisterSaveLocal())}catch(e){console.warn("Restored app-data save skipped",e)}
         try{saveManualRestoreAuthoritative()}catch(e){console.warn("Restored authoritative snapshot save skipped",e)}
         try{if(typeof saveExternalSecurityStore==="function")saveExternalSecurityStore()}catch(e){console.warn("External register save skipped",e)}
         try{if(typeof saveTodos==="function")saveTodos()}catch(e){console.warn("To-do save skipped",e)}
@@ -665,7 +665,7 @@
       if(pendingUpgrade&&pendingUpgrade.data&&safeGet(REL_UPGRADE_RESTORE_KEY)!=='1'){
         tenders=decrypted.map(x=>({...x})).filter(Boolean);
         saveExternalSecurityStore();
-        saveLocal();
+        window.TenderRegisterSaveLocal());
       }
       sessionKey=p;
       if(pendingUpgrade&&pendingUpgrade.data&&safeGet(REL_UPGRADE_RESTORE_KEY)!=='1'){
@@ -675,7 +675,7 @@
       }else{
         try{ await persistEncrypted(); }catch(e){ console.warn("Encrypted save skipped",e); }
       }
-      saveLocal();
+      window.TenderRegisterSaveLocal());
       safeSet(DATA_MIGRATION_KEY,"1");
       unlock();
     }catch(e){
@@ -704,7 +704,7 @@
   async function lock(){
     // Persist both browser copies BEFORE clearing the live register. This is
     // essential after a manual Restore: the restored version must survive Lock.
-    try{saveLocal()}catch(e){console.error("Local register save before lock failed",e)}
+    try{window.TenderRegisterSaveLocal())}catch(e){console.error("Local register save before lock failed",e)}
     try{saveManualRestoreAuthoritative()}catch(e){console.error("Legacy authoritative register save before lock failed",e)}
     try{await saveCurrentPersistStore()}catch(e){console.error("IndexedDB register save before lock failed",e)}
     try{await persistEncrypted()}catch(e){console.error("Encrypted register save before lock failed",e)}
