@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tender-register-v239-consignee-reminders';
+const CACHE_NAME = 'tender-register-v240-login-repair';
 const APP_SHELL = [
   './',
   './index.html',
