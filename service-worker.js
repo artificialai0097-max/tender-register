@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tender-register-v713-central-payment-20261119';
+const CACHE_NAME = 'tender-register-v239-consignee-reminders';
 const APP_SHELL = [
   './',
   './index.html',
