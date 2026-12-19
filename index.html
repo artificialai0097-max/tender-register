@@ -2669,8 +2669,7 @@ const oldCollect=collectTender;
 collectTender=function(t){const r=oldCollect.apply(this,arguments);if(document.getElementById("v239ConsigneePanel")){t.consigneeLocations=uniq([...document.querySelectorAll("#v239ConsigneeChips > span > span:first-child")].map(x=>x.textContent.trim()))}return r};
 const oldTenderMatches239=tenderMatches;
 tenderMatches=function(t){if(oldTenderMatches239.apply(this,arguments))return true;const q=String(searchTerm||"").trim().toLowerCase();return !!q&&String((t.consigneeLocations||[]).join(" ")).toLowerCase().includes(q)&&(filterStage==="all"||Number(t.stageIndex)===Number(filterStage))};
-const oldSaveTodos=saveTodos;
-saveTodos=function(){oldSaveTodos.apply(this,arguments);try{if(typeof saveLocal==="function")saveLocal();else if(typeof queueCurrentPersistStore==="function")queueCurrentPersistStore()}catch(e){console.warn("Reminder persistence sync skipped",e)}};
+// Preserve the application's original To-Do persistence path; saveLocal is scoped in another script.
 const oldRenderTodo=renderTodo;
 function addTodoEnhancements(){
 const form=document.querySelector("#app .sticky-create .todo-create-grid");
