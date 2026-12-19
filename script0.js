@@ -306,6 +306,9 @@ function saveLocal(){
   try{if(window.TenderRegisterSecure?.isUnlocked())window.TenderRegisterSecure.queueSave?.()}catch(e){}
   return ok;
 }
+// Explicit bridge for the isolated secure-login IIFE (script3.js).
+// Keep the implementation in this module's scope while exposing a safe callable entry point.
+window.TenderRegisterSaveLocal = function(){ return saveLocal(); };
 function loadLocal(){
   let x=null;
   try{x=JSON.parse(safeGet(STORAGE_KEY)||"null")}catch(e){x=null}
