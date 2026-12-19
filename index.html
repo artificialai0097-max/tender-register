@@ -2670,7 +2670,7 @@ collectTender=function(t){const r=oldCollect.apply(this,arguments);if(document.g
 const oldTenderMatches239=tenderMatches;
 tenderMatches=function(t){if(oldTenderMatches239.apply(this,arguments))return true;const q=String(searchTerm||"").trim().toLowerCase();return !!q&&String((t.consigneeLocations||[]).join(" ")).toLowerCase().includes(q)&&(filterStage==="all"||Number(t.stageIndex)===Number(filterStage))};
 const oldSaveTodos=saveTodos;
-saveTodos=function(){oldSaveTodos.apply(this,arguments);try{if(typeof queueCurrentPersistStore==="function")queueCurrentPersistStore()}catch(e){}};
+saveTodos=function(){oldSaveTodos.apply(this,arguments);try{if(typeof saveLocal==="function")saveLocal();else if(typeof queueCurrentPersistStore==="function")queueCurrentPersistStore()}catch(e){console.warn("Reminder persistence sync skipped",e)}};
 const oldRenderTodo=renderTodo;
 function addTodoEnhancements(){
 const form=document.querySelector("#app .sticky-create .todo-create-grid");
