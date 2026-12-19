@@ -2640,6 +2640,89 @@ function downloadSecurityExcel(filename,title,columns,rows,summary){
   .dedicated-filterbar input{grid-column:auto}
 }
 </style>
+
+<script id="v239-consignee-reminder-enhancements">
+(function(){
+"use strict";
+if(window.__v239ConsigneeReminderInstalled)return;window.__v239ConsigneeReminderInstalled=true;
+const E=v=>typeof esc==="function"?esc(v):String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uniq=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>String(x||"").trim()).filter(Boolean))];
+const parseStamp=v=>{const d=new Date(String(v||""));return Number.isNaN(d.getTime())?null:d};
+const localStamp=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
+function known(t){return uniq([...(Array.isArray(t.consigneeLocations)?t.consigneeLocations:[]),...(Array.isArray(tenders)?tenders.flatMap(x=>Array.isArray(x.consigneeLocations)?x.consigneeLocations:[]):[])]).sort((a,b)=>a.localeCompare(b))}
+const oldEnsure=ensure;
+ensure=function(t){const r=oldEnsure(t);if(!Array.isArray(r.consigneeLocations))r.consigneeLocations=r.consigneeLocation?[String(r.consigneeLocation)]:[];r.consigneeLocations=uniq(r.consigneeLocations);return r};
+const oldEditor=renderEditor;
+renderEditor=function(t){
+const r=oldEditor.apply(this,arguments);try{t=ensure(t||current());const host=document.querySelector("#editor .tender-details-body .grid");
+if(host&&!document.getElementById("v239ConsigneePanel")){
+const opts=known(t).map(x=>'<option value="'+E(x)+'"></option>').join("");
+host.insertAdjacentHTML("beforeend",'<div class="field full" id="v239ConsigneePanel"><label>Consignee Location(s)</label><div class="muted" style="font-size:12px;margin:0 0 7px">Add every delivery/consignee location applicable to this tender. Add one location for a single-consignee tender.</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="v239ConsigneeInput" list="v239ConsigneeOptions" placeholder="Type or select a consignee location" style="flex:1;min-width:220px"><datalist id="v239ConsigneeOptions">'+opts+'</datalist><button type="button" class="btn small" id="v239AddConsignee">＋ Add location</button></div><div id="v239ConsigneeChips" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"></div></div>');
+const chips=document.getElementById("v239ConsigneeChips");
+const paint=()=>{chips.innerHTML=uniq(t.consigneeLocations).map((v,i)=>'<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--line);border-radius:20px;background:var(--panel)"><span>'+E(v)+'</span><button type="button" class="btn small" data-v239-remove="'+i+'" aria-label="Remove '+E(v)+'">×</button></span>').join("")||'<span class="muted" style="font-size:12px">No consignee locations added.</span>'};
+const add=()=>{const input=document.getElementById("v239ConsigneeInput"),v=String(input&&input.value||"").trim();if(!v)return;if(!t.consigneeLocations.some(x=>x.toLowerCase()===v.toLowerCase()))t.consigneeLocations.push(v);input.value="";paint()};
+document.getElementById("v239AddConsignee").onclick=add;
+document.getElementById("v239ConsigneeInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}});
+chips.addEventListener("click",e=>{const b=e.target.closest("[data-v239-remove]");if(!b)return;t.consigneeLocations.splice(Number(b.dataset.v239Remove),1);paint()});paint();
+}}catch(e){console.warn("Consignee editor enhancement skipped",e)}return r};
+const oldCollect=collectTender;
+collectTender=function(t){const r=oldCollect.apply(this,arguments);if(document.getElementById("v239ConsigneePanel")){t.consigneeLocations=uniq([...document.querySelectorAll("#v239ConsigneeChips > span > span:first-child")].map(x=>x.textContent.trim()))}return r};
+const oldSaveTodos=saveTodos;
+saveTodos=function(){oldSaveTodos.apply(this,arguments);try{if(typeof queueCurrentPersistStore==="function")queueCurrentPersistStore()}catch(e){}};
+const oldRenderTodo=renderTodo;
+function addTodoEnhancements(){
+const form=document.querySelector("#app .sticky-create .todo-create-grid");
+if(form&&!document.getElementById("v239ReminderAt")){
+const due=document.getElementById("todoDate"),wrap=document.createElement("div");wrap.className="field";
+wrap.innerHTML='<label for="v239ReminderAt">Reminder date &amp; time</label><input id="v239ReminderAt" type="datetime-local"><div class="muted" style="font-size:11px;margin-top:4px">If blank, reminder defaults to 9:00 AM on the due date.</div>';
+form.appendChild(wrap);if(due&&due.value)document.getElementById("v239ReminderAt").value=due.value+"T09:00";
+due&&due.addEventListener("change",()=>{const x=document.getElementById("v239ReminderAt");if(x&&!x.value&&due.value)x.value=due.value+"T09:00"});
+}
+document.querySelectorAll("#app [data-todo-edit]").forEach(b=>{
+const card=b.closest(".todo-card"),x=todos.find(z=>String(z.id)===String(b.dataset.todoEdit));
+if(!card||!x||card.querySelector("[data-v239-reminder-input]"))return;
+const area=document.createElement("div");area.style.cssText="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px";
+area.innerHTML='<label style="margin:0;font-size:11px" for="v239-rem-'+E(x.id)+'">Reminder</label><input data-v239-reminder-input="'+E(x.id)+'" id="v239-rem-'+E(x.id)+'" type="datetime-local" style="width:auto;min-width:190px;padding:6px" value="'+E(x.remindAt||"")+'"><button class="btn small" type="button" data-v239-save-reminder="'+E(x.id)+'">Save reminder</button><button class="btn small" type="button" data-v239-snooze="'+E(x.id)+'">Remind me later</button><button class="btn small good" type="button" data-v239-complete="'+E(x.id)+'">Complete</button>';
+card.querySelector(".todo-main")&&card.querySelector(".todo-main").appendChild(area);
+});
+const heading=document.querySelector("#app .title");
+if(heading&&/To-Do/i.test(heading.textContent)&&!document.getElementById("v239EnableNotifications"))heading.insertAdjacentHTML("afterend",'<div style="margin:8px 0 14px"><button type="button" class="btn" id="v239EnableNotifications">Enable browser notifications while Tender Register is open</button> <span class="muted" style="font-size:11px">In-app notifications remain available in the Notification Centre.</span></div>');
+document.getElementById("v239EnableNotifications")?.addEventListener("click",async()=>{if(!("Notification"in window)){alert("This browser does not support notifications.");return}const p=await Notification.requestPermission();alert(p==="granted"?"Browser notifications enabled while Tender Register is open.":"Browser notifications were not enabled. In-app reminders remain available.")});
+}
+renderTodo=function(){const r=oldRenderTodo.apply(this,arguments);try{addTodoEnhancements();const b=document.getElementById("addTodo");if(b)b.onclick=()=>{
+const tenderId=document.getElementById("todoTender")?.value||"",stagePreparation=document.getElementById("todoStage")?.value||"",notes=document.getElementById("todoNotes")?.value.trim()||"",dueDate=document.getElementById("todoDate")?.value||"",priority=document.getElementById("todoPriority")?.value||"Normal",remindAt=document.getElementById("v239ReminderAt")?.value||"";
+if(!notes){alert("Enter Notes / Action Required.");return}
+const d=remindAt?parseStamp(remindAt):null;if(remindAt&&(!d||d.getTime()<=Date.now())){alert("Reminder date and time must be in the future.");return}
+const tender=tenders.find(t=>t.id===tenderId);
+todos.unshift({id:"todo_"+Date.now(),tenderId:tenderId||"",tenderName:tender?.tenderName||"",stagePreparation,notes,text:notes,dueDate,remindAt:remindAt||(dueDate?dueDate+"T09:00":""),priority,done:false,lastNotifiedAt:"",createdAt:Date.now()});
+saveTodos();renderTodo();
+}}catch(e){console.warn("Reminder UI enhancement skipped",e)}return r};
+document.addEventListener("click",e=>{
+const save=e.target.closest("[data-v239-save-reminder]");
+if(save){const x=todos.find(z=>String(z.id)===String(save.dataset.v239SaveReminder)),input=document.getElementById("v239-rem-"+save.dataset.v239SaveReminder);if(!x||!input)return;const d=parseStamp(input.value);if(input.value&&(!d||d.getTime()<=Date.now())){alert("Enter a valid future reminder date and time.");return}x.remindAt=input.value||"";x.lastNotifiedAt="";x.updatedAt=Date.now();saveTodos();flash("Reminder saved.");return}
+const snooze=e.target.closest("[data-v239-snooze]");
+if(snooze){const x=todos.find(z=>String(z.id)===String(snooze.dataset.v239Snooze));if(!x)return;const value=prompt("Remind me later — enter date and time (YYYY-MM-DDTHH:MM):",localStamp(new Date(Date.now()+86400000)));if(value===null)return;const d=parseStamp(value);if(!d||d.getTime()<=Date.now()){alert("Enter a valid future date and time.");return}x.remindAt=localStamp(d);x.lastNotifiedAt="";x.updatedAt=Date.now();saveTodos();renderTodo();flash("Reminder postponed.");return}
+const done=e.target.closest("[data-v239-complete]");
+if(done){const x=todos.find(z=>String(z.id)===String(done.dataset.v239Complete));if(!x)return;x.done=true;x.completedAt=Date.now();x.remindAt="";x.lastNotifiedAt="";saveTodos();renderTodo();flash("Completed. Further reminders stopped.");return}
+});
+const oldEvents=notificationEvents;
+notificationEvents=function(){
+const out=oldEvents.apply(this,arguments).filter(x=>!String(x.kind||"").startsWith("To-Do "));
+const now=Date.now();todos.filter(x=>!x.done).forEach(x=>{
+const stamp=x.remindAt||(x.dueDate?x.dueDate+"T09:00":"");const d=parseStamp(stamp);if(!d||d.getTime()>now)return;
+const late=d.getTime()<now-86400000;
+out.push({kind:late?"Reminder Overdue":"Reminder Due",date:stamp.slice(0,10),title:todoDisplayTitle(x),detail:todoTenderName(x)+" — "+todoStageName(x)+" — "+(late?"reminder overdue":"reminder due"),todo:x});
+});return out.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+};
+function notifyDue(){
+if(!("Notification"in window)||Notification.permission!=="granted")return;const now=Date.now();
+todos.filter(x=>!x.done).forEach(x=>{const stamp=x.remindAt||(x.dueDate?x.dueDate+"T09:00":"");const d=parseStamp(stamp);if(!d||d.getTime()>now)return;if(x.lastNotifiedAt&&now-Number(x.lastNotifiedAt)<20*60*60*1000)return;
+try{const n=new Notification("Tender Register reminder",{body:todoDisplayTitle(x)+" — "+todoTenderName(x),tag:"tr-reminder-"+x.id});n.onclick=()=>{window.focus();view="todo";renderTodo();n.close()};x.lastNotifiedAt=now;saveTodos()}catch(e){}});
+}
+setInterval(notifyDue,60000);window.addEventListener("focus",notifyDue);document.addEventListener("visibilitychange",()=>{if(!document.hidden)notifyDue()});
+})();
+</script>
+
 </body></html>`;
   const blob=new Blob(["\ufeff",head],{type:"application/vnd.ms-excel;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
